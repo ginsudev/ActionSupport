@@ -60,17 +60,17 @@ let swiftFlags: [String] = libFlags + [
 ]
 
 let package = Package(
-    name: "ActionSupportExample",
+    name: "ActionSupportExampleSwift",
     platforms: [.iOS(deploymentTarget)],
     products: [
         .library(
-            name: "ActionSupportExample",
-            targets: ["ActionSupportExample"]
+            name: "ActionSupportExampleSwift",
+            targets: ["ActionSupportExampleSwift"]
         ),
     ],
     targets: [
         .target(
-            name: "ActionSupportExample",
+            name: "ActionSupportExampleSwift",
             path: "Sources",
             swiftSettings: [.unsafeFlags(swiftFlags)]
         ),

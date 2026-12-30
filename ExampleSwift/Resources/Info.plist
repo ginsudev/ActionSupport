@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.ginsu.actionsupport.example-swift</string>
+	<key>CFBundleDisplayName</key>
+	<string>Example Actions (Swift)</string>
+	<key>CFBundleExecutable</key>
+	<string>ActionSupportExampleSwift</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>ASPActions</key>
+	<array>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example-swift.hello</string>
+			<key>ASPTitle</key>
+			<string>Say Hello</string>
+			<key>ASPSymbolName</key>
+			<string>hand.wave.fill</string>
+			<key>ASPClass</key>
+			<string>ASPExampleSwiftHelloAction</string>
+		</dict>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example-swift.star</string>
+			<key>ASPTitle</key>
+			<string>Star</string>
+			<key>ASPSymbolName</key>
+			<string>star</string>
+			<key>ASPSelectedSymbolName</key>
+			<string>star.fill</string>
+			<key>ASPToggle</key>
+			<true/>
+			<key>ASPClass</key>
+			<string>ASPExampleSwiftStarAction</string>
+		</dict>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example-swift.private</string>
+			<key>ASPTitle</key>
+			<string>Private Note</string>
+			<key>ASPSymbolName</key>
+			<string>lock.doc.fill</string>
+			<key>ASPRequiresUnlock</key>
+			<true/>
+			<key>ASPClass</key>
+			<string>ASPExampleSwiftPrivateAction</string>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -3,28 +3,28 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.ginsu.actionsupport.example</string>
+	<string>com.ginsu.actionsupport.example-objc</string>
 	<key>CFBundleDisplayName</key>
-	<string>Example Actions</string>
+	<string>Example Actions (Objective-C)</string>
 	<key>CFBundleExecutable</key>
-	<string>ActionSupportExample</string>
+	<string>ActionSupportExampleObjC</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>ASPActions</key>
 	<array>
 		<dict>
 			<key>ASPIdentifier</key>
-			<string>com.ginsu.actionsupport.example.hello</string>
+			<string>com.ginsu.actionsupport.example-objc.hello</string>
 			<key>ASPTitle</key>
 			<string>Say Hello</string>
 			<key>ASPSymbolName</key>
 			<string>hand.wave.fill</string>
 			<key>ASPClass</key>
-			<string>ASPExampleHelloAction</string>
+			<string>ASPExampleObjCHelloAction</string>
 		</dict>
 		<dict>
 			<key>ASPIdentifier</key>
-			<string>com.ginsu.actionsupport.example.star</string>
+			<string>com.ginsu.actionsupport.example-objc.star</string>
 			<key>ASPTitle</key>
 			<string>Star</string>
 			<key>ASPSymbolName</key>
@@ -34,11 +34,11 @@
 			<key>ASPToggle</key>
 			<true/>
 			<key>ASPClass</key>
-			<string>ASPExampleStarAction</string>
+			<string>ASPExampleObjCStarAction</string>
 		</dict>
 		<dict>
 			<key>ASPIdentifier</key>
-			<string>com.ginsu.actionsupport.example.private</string>
+			<string>com.ginsu.actionsupport.example-objc.private</string>
 			<key>ASPTitle</key>
 			<string>Private Note</string>
 			<key>ASPSymbolName</key>
@@ -46,7 +46,7 @@
 			<key>ASPRequiresUnlock</key>
 			<true/>
 			<key>ASPClass</key>
-			<string>ASPExamplePrivateAction</string>
+			<string>ASPExampleObjCPrivateAction</string>
 		</dict>
 	</array>
 </dict>

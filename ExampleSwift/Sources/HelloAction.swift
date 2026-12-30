@@ -2,10 +2,10 @@ import ActionSupportAPI
 import UIKit
 
 /// Shows a greeting on the lock screen for two seconds.
-@objc(ASPExampleHelloAction)
+@objc(ASPExampleSwiftHelloAction)
 final class HelloAction: NSObject, ASPAction {
     func perform() {
-        NSLog("[ActionSupportExample] hello")
+        NSLog("[ActionSupportExampleSwift] hello")
         guard let window = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene }).flatMap(\.windows)
             .last(where: { !$0.isHidden && NSStringFromClass(type(of: $0)) == "SBCoverSheetWindow" })
@@ -23,23 +23,23 @@ final class HelloAction: NSObject, ASPAction {
 }
 
 /// A toggle that only remembers its state.
-@objc(ASPExampleStarAction)
+@objc(ASPExampleSwiftStarAction)
 final class StarAction: NSObject, ASPAction {
     private(set) var isOn = false
 
     func perform() {
         isOn.toggle()
-        NSLog("[ActionSupportExample] star is %@", isOn ? "on" : "off")
+        NSLog("[ActionSupportExampleSwift] star is %@", isOn ? "on" : "off")
     }
 }
 
 /// Shows something private, so its Info.plist entry has `ASPRequiresUnlock`. It only runs once the device is unlocked.
-@objc(ASPExamplePrivateAction)
+@objc(ASPExampleSwiftPrivateAction)
 final class PrivateAction: NSObject, ASPAction {
     private var window: UIWindow?
 
     func perform() {
-        NSLog("[ActionSupportExample] private note")
+        NSLog("[ActionSupportExampleSwift] private note")
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
         let alert = UIAlertController(title: "Private Note", message: "Only you can see this.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in self.window = nil })

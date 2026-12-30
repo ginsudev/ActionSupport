@@ -33,6 +33,8 @@ The same code ran on all three versions, with real touches on the simulator's sc
 
 "Removed" means restarting without loading ActionSupport, or with an empty provider folder. No package was uninstalled.
 
+Most of this was with the Swift example. The Objective-C one was tried on 18.5 only: all three of its actions ran, listed next to the Swift ones and with one on each side of the lock screen.
+
 Two things were forced, because the simulator has no torch or camera: iOS was told the device supports quick actions, and an empty slot stood in for the missing flashlight. Both are in the test driver (`Simulator/driver.m`), not in ActionSupport.
 
 Simulators have no passcode either, so the driver pretends one is set. The passcode screen and the unlocking are iOS's own, but the check of the passcode isn't. On 26.5 and 27.3, the key was turned on for an existing example action.
@@ -168,11 +170,23 @@ final class MuteAction: NSObject, ASPAction {
 }
 ```
 
+```objc
+#import <ActionSupport/ActionSupport.h>
+
+@interface MyMuteAction : NSObject <ASPAction>
+@property (nonatomic, readwrite) BOOL isOn;    // Only for toggles
+@end
+
+@implementation MyMuteAction
+- (void)perform { self.isOn = !self.isOn; }    // Press and hold
+@end
+```
+
 Optional extras are `symbolName`, to change the icon as things happen, and `touchBegan` and `touchEnded`. If the state changes by itself, post `ASPActionDidChangeNotification` with the action's identifier.
 
 iOS runs quick actions on a press and hold, never a tap, so the protocol has one `perform` and not separate tap and hold methods.
 
-There's one instance of each class. It's created the first time a lock screen needs it, and stays until SpringBoard restarts. [Example](Example) is a complete provider with a button, a toggle and an action that needs unlocking.
+There's one instance of each class. It's created the first time a lock screen needs it, and stays until SpringBoard restarts. [ExampleSwift](ExampleSwift) and [ExampleObjC](ExampleObjC) are the same complete provider in each language, with a button, a toggle and an action that needs unlocking.
 
 ### What providers should know
 
@@ -185,7 +199,7 @@ In the order I'd check them:
 
 1. **Can PosterBoard read the providers?** It's sandboxed, and its file exceptions cover `/Applications` but not `/Library` or `/var/jb` (checked in the 18.5 and 26.5 simulators). Many jailbreaks allow `/var/jb` for processes they load tweaks into, so it may just work. If not, SpringBoard can read the plists and pass them on, or libSandy can grant access. Only `ProviderResolver` would change.
 2. **Do tweaks load into PosterBoard?**
-3. **The two buttons together**, with a real flashlight and camera.
+3. **One of our buttons next to a real flashlight or camera.**
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
 5. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.
 
@@ -203,7 +217,7 @@ Also not tried: iOS 18.0 (all 11 methods are in its class list), iPad, searching
 |---|---|
 | `ActionSupport` | The tweak, for SpringBoard and PosterBoard |
 | `Headers` | The protocol developers use |
-| `Example` | An example provider, with its own package |
+| `ExampleSwift`, `ExampleObjC` | The same example provider in each language, each with its own package |
 | `Simulator` | Builds and runs it all in a simulator, without a jailbreak |
 
 `ActionSupport` isn't linked to Apple's private frameworks. Its private classes are weak and found at run time in frameworks the process already has. That keeps CoverSheet out of PosterBoard, and avoids `ChronoServices.tbd` in the 26.5 SDK, which the linker rejects.

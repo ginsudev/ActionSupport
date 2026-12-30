@@ -2,7 +2,7 @@
 # start.sh <simulator> [driver|no-provider|passcode]
 # Restarts SpringBoard and PosterBoard with ActionSupport and the test driver loaded.
 #   driver       only the driver, as if ActionSupport had been uninstalled
-#   no-provider  ActionSupport without the example, as if the provider had been uninstalled
+#   no-provider  ActionSupport without the examples, as if the providers had been uninstalled
 #   passcode     pretends the passcode 123456 is set
 cd "$(dirname "$0")"; out=$PWD/.build; device=$1; log=$out/$device.log
 sim() { xcrun simctl spawn "$device" "$@"; }

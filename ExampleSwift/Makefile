@@ -11,10 +11,10 @@ endif
 
 include $(THEOS)/makefiles/common.mk
 
-BUNDLE_NAME = ActionSupportExample
+BUNDLE_NAME = ActionSupportExampleSwift
 
-ActionSupportExample_FILES = $(wildcard Sources/*.swift)
-ActionSupportExample_SWIFTFLAGS = -I../Headers/ActionSupport
-ActionSupportExample_INSTALL_PATH = /Library/ActionSupport/Actions
+ActionSupportExampleSwift_FILES = $(wildcard Sources/*.swift)
+ActionSupportExampleSwift_SWIFTFLAGS = -I../Headers/ActionSupport
+ActionSupportExampleSwift_INSTALL_PATH = /Library/ActionSupport/Actions
 
 include $(THEOS_MAKE_PATH)/bundle.mk

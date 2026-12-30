@@ -12,7 +12,7 @@ Lets tweaks add their own quick actions to the lock screen, in Apple's own picke
 
 ## Adding an action
 
-Install a bundle in `/Library/ActionSupport/Actions` that lists its actions in Info.plist, with a class for each. [Example](Example) is a complete one, and [DESIGN.md](DESIGN.md) explains the keys and how it all works.
+Install a bundle in `/Library/ActionSupport/Actions` that lists its actions in Info.plist, with a class for each. There are complete examples in [Swift](ExampleSwift) and [Objective-C](ExampleObjC), and [DESIGN.md](DESIGN.md) explains the keys and how it all works.
 
 ## Building
 
@@ -23,9 +23,9 @@ make package              # Rootful
 make package ROOTLESS=1   # Rootless
 ```
 
-Run the same commands in `Example` for the example.
+Run the same commands in `ExampleSwift` or `ExampleObjC` for an example.
 
-To work on it in Xcode, run `make spm` and open `ActionSupport/Package.swift`. For the example, do the same in `Example`.
+To work on it in Xcode, run `make spm` and open `ActionSupport/Package.swift`. For an example, run it in that folder and open the `Package.swift` there.
 
 To try it in a booted simulator:
 

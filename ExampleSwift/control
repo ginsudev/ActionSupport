@@ -1,0 +1,9 @@
+Package: com.ginsu.actionsupport.example-swift
+Name: ActionSupport Example (Swift)
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Three example lock screen quick actions in Swift.
+Maintainer: Ginsu
+Author: Ginsu
+Section: Tweaks
+Depends: com.ginsu.actionsupport (>= 0.1.0)
