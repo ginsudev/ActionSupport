@@ -58,26 +58,21 @@ ASP_WEAK_CLASS @interface CHUISControlIconView : UIView
 @property (nonatomic, strong, nullable) UIFont *font;
 @end
 
-ASP_WEAK_CLASS @interface CHUISControlButtonViewModel : NSObject
+/// What a control shows. Buttons and toggles each have their own class for this.
+@protocol ASPControlViewModel <NSObject>
 @property (nonatomic, copy, nullable) NSString *title;
-- (instancetype)initWithIconView:(UIView *)iconView;
-@end
-
-ASP_WEAK_CLASS @interface CHUISControlToggleViewModel : NSObject
-@property (nonatomic, copy, nullable) NSString *title;
-- (instancetype)initWithIconView:(UIView *)iconView;
+@property (nonatomic, strong, nullable) CHUISControlIconView *iconView;
 @end
 
 /// A live control. The picker, the wallpaper editor and the lock screen all draw one of these.
 ASP_WEAK_CLASS @interface CHUISControlInstance : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
+@property (nonatomic, readonly, nullable) CHUISControlIconView *iconView;
+/// Nil when only the icon was asked for, as the wallpaper editor does.
+@property (nonatomic, readonly, nullable) id<ASPControlViewModel> viewModel;
 @end
 
 #pragma mark - The picker (ControlCenterUIServices, SpringBoardHome)
-
-ASP_WEAK_CLASS @interface CCUISConfiguredControl : NSObject
-@property (nonatomic, readonly) CHSControlIdentity *identity;
-@end
 
 /// One control in the picker.
 ASP_WEAK_CLASS @interface CCUIControlIconElement : NSObject

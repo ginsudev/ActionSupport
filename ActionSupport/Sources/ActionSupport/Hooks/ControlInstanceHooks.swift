@@ -6,73 +6,45 @@
 import ActionSupportC
 import CydiaSubstrate
 import Shook
-import UIKit
 
-/// Draws our actions in the picker and the editor. iOS would ask the control's extension, and ours doesn't exist.
+/// Draws our actions in the picker and the editor.
 @HookGroup
 final class ControlInstanceHooks {
 
     @ClassHook("CHUISControlInstance", type: CHUISControlInstance.self)
     final class CHUISControlInstance_Hook {
 
+        /// iOS asks the control's extension for its title and icon here. Ours doesn't exist, so fill them in instead.
         @Hook("activate")
         func activate() {
-            guard ActionResolver.resolve(target.control) == nil else { return }
-            orig.activate()
+            guard let action = ActionResolver.resolve(target.control) else { return orig.activate() }
+            // Only the picker has a view model. The editor just takes the icon.
+            target.viewModel?.title = action.title
+            target.viewModel?.iconView = target.iconView
         }
     }
 
     @ClassHook("CHUISControlInstanceButton", type: CHUISControlInstance.self)
     final class CHUISControlInstanceButton_Hook {
-        @Property var model: CHUISControlButtonViewModel? = nil
-
-        @Hook("viewModel")
-        func viewModel() -> AnyObject? {
-            if let model { return model }
-            guard let action = ActionResolver.resolve(target.control) else { return orig.viewModel() }
-            let model = CHUISControlButtonViewModel(iconView: ActionIconView(symbolName: action.symbolName))
-            model.title = action.title
-            self.model = model
-            return model
-        }
+        @Property var icon: ActionIconView? = nil
 
         @Hook("iconView")
         func iconView() -> AnyObject? {
-            guard ActionResolver.resolve(target.control) != nil else { return orig.iconView() }
-            return viewModel()?.value(forKey: "iconView") as AnyObject?
-        }
-
-        @Hook("title")
-        func title() -> NSString? {
-            guard let action = ActionResolver.resolve(target.control) else { return orig.title() }
-            return action.title as NSString
+            guard let action = ActionResolver.resolve(target.control) else { return orig.iconView() }
+            if icon == nil { icon = ActionIconView(symbolName: action.symbolName) }
+            return icon
         }
     }
 
     @ClassHook("CHUISControlInstanceToggle", type: CHUISControlInstance.self)
     final class CHUISControlInstanceToggle_Hook {
-        @Property var model: CHUISControlToggleViewModel? = nil
-
-        @Hook("viewModel")
-        func viewModel() -> AnyObject? {
-            if let model { return model }
-            guard let action = ActionResolver.resolve(target.control) else { return orig.viewModel() }
-            let model = CHUISControlToggleViewModel(iconView: ActionIconView(symbolName: action.symbolName))
-            model.title = action.title
-            self.model = model
-            return model
-        }
+        @Property var icon: ActionIconView? = nil
 
         @Hook("iconView")
         func iconView() -> AnyObject? {
-            guard ActionResolver.resolve(target.control) != nil else { return orig.iconView() }
-            return viewModel()?.value(forKey: "iconView") as AnyObject?
-        }
-
-        @Hook("title")
-        func title() -> NSString? {
-            guard let action = ActionResolver.resolve(target.control) else { return orig.title() }
-            return action.title as NSString
+            guard let action = ActionResolver.resolve(target.control) else { return orig.iconView() }
+            if icon == nil { icon = ActionIconView(symbolName: action.symbolName) }
+            return icon
         }
     }
 }
