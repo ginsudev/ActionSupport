@@ -1,8 +1,8 @@
 # ActionSupport design
 
-ActionSupport lets any tweak add its own quick actions to the iOS lock screen, listed in Apple's own picker next to Flashlight and Camera. It's for iOS 18 and later. This document covers how iOS does it, the design I recommend, and what has and hasn't been proven.
+ActionSupport lets any tweak add its own quick actions to the iOS lock screen, listed in Apple's own picker next to Flashlight and Camera. It's for iOS 18 and later. This document covers how iOS does it, the chosen design, and what has and hasn't been proven.
 
-**Recommendation:** add entries for bundles found on disk, as CCSupport does. Don't use real WidgetKit extensions. The prototype in this folder does this and works on iOS 18.5, 26.5 and 27.3 simulators. It hasn't run on a real device.
+**Decided:** add entries for bundles found on disk, as CCSupport does, not real WidgetKit extensions. The prototype in this folder does this and works on iOS 18.5, 26.5 and 27.3 simulators. It hasn't run on a real device.
 
 How each claim is known:
 
@@ -103,7 +103,7 @@ ActionSupport hooks step 1. If the identity is one of ours and its provider is i
 
 ## 5. Bundles on disk or real control extensions
 
-| | Bundles on disk (recommended) | WidgetKit control extensions |
+| | Bundles on disk (chosen) | WidgetKit control extensions |
 |---|---|---|
 | Developer ships | A bundle with an Info.plist and one class | An app containing a control extension, App Intents and signing entitlements |
 | Runs in | SpringBoard, so it can do anything a tweak can | A sandboxed extension. It has to message SpringBoard to do tweak things |
@@ -173,13 +173,12 @@ In the order I'd check them:
 
 Also not tried: iOS 18.0 (all 11 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
 
-## Decisions for you
+## Still to decide
 
-1. **Is adding entries from disk the right route?** Everything here assumes so.
-2. **Should an action be able to ask for the passcode first?** I'd add an optional `ASPRequiresUnlock` key before the first release. Without it, each developer has to handle locked devices alone.
-3. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
-4. **Icons.** Only SF Symbols for now. Custom images could be added, but would need the button's own drawing to be hooked.
-5. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
+1. **Should an action be able to ask for the passcode first?** I'd add an optional `ASPRequiresUnlock` key before the first release. Without it, each developer has to handle locked devices alone.
+2. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
+3. **Icons.** Only SF Symbols for now. Custom images could be added, but would need the button's own drawing to be hooked.
+4. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
 
 ## What's in this folder
 
