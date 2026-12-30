@@ -12,6 +12,7 @@ struct ActionDescription {
     let symbolName: String
     let selectedSymbolName: String?
     let isToggle: Bool
+    let requiresUnlock: Bool
     let className: String
     let providerIdentifier: String
     let bundle: Bundle
@@ -26,6 +27,7 @@ struct ActionDescription {
         self.symbolName = info["ASPSymbolName"] as? String ?? "puzzlepiece.extension.fill"
         self.selectedSymbolName = info["ASPSelectedSymbolName"] as? String
         self.isToggle = info["ASPToggle"] as? Bool ?? false
+        self.requiresUnlock = info["ASPRequiresUnlock"] as? Bool ?? false
         self.className = className
         self.providerIdentifier = providerIdentifier
         self.bundle = bundle

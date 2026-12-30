@@ -5,6 +5,7 @@
 
 import ActionSupportAPI
 import ActionSupportC
+import UIKit
 
 /// The lock screen button for a provider's action.
 @objc(ASPProvidedQuickAction)
@@ -45,6 +46,13 @@ final class ProvidedQuickAction: CSQuickAction {
     override func touchEnded() { action.touchEnded?() }
 
     override func fireAction() {
+        guard info.requiresUnlock, DeviceLockResolver.resolve() else { return perform() }
+        UnlockDeviceUseCase()() { unlocked in
+            if unlocked { self.perform() } else { self.refresh() }
+        }
+    }
+
+    private func perform() {
         action.perform()
         refresh()
     }
@@ -52,5 +60,9 @@ final class ProvidedQuickAction: CSQuickAction {
     private func refresh() {
         delegate?.setGlyphViewFor?(self)
         delegate?.isSelectedDidChange?(for: self)
+        // The new symbol only gets its real size once it's laid out, so its button needs a second pass.
+        guard let button = delegate as? UIView else { return }
+        button.layoutIfNeeded()
+        button.setNeedsLayout()
     }
 }

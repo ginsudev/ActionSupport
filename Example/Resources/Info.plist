@@ -36,6 +36,18 @@
 			<key>ASPClass</key>
 			<string>ASPExampleStarAction</string>
 		</dict>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example.private</string>
+			<key>ASPTitle</key>
+			<string>Private Note</string>
+			<key>ASPSymbolName</key>
+			<string>lock.doc.fill</string>
+			<key>ASPRequiresUnlock</key>
+			<true/>
+			<key>ASPClass</key>
+			<string>ASPExamplePrivateAction</string>
+		</dict>
 	</array>
 </dict>
 </plist>

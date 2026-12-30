@@ -1,8 +1,9 @@
 #!/bin/bash
-# start.sh <simulator> [driver|no-provider]
+# start.sh <simulator> [driver|no-provider|passcode]
 # Restarts SpringBoard and PosterBoard with ActionSupport and the test driver loaded.
 #   driver       only the driver, as if ActionSupport had been uninstalled
 #   no-provider  ActionSupport without the example, as if the provider had been uninstalled
+#   passcode     pretends the passcode 123456 is set
 cd "$(dirname "$0")"; out=$PWD/.build; device=$1; log=$out/$device.log
 sim() { xcrun simctl spawn "$device" "$@"; }
 pid() { sim launchctl list | awk -v name="$1" '$3 ~ name && $1 != "-" { print $1; exit }'; }
@@ -12,6 +13,7 @@ libraries=$out/ActionSupport.dylib:$out/driver.dylib; root=$out/root
 for file in ${libraries//:/ }; do [ -f "$file" ] || { echo "missing $file, run build.sh"; exit 1; }; done
 rm -f "$log"
 sim launchctl setenv AS_LOG "$log"; sim launchctl setenv AS_CMD "$out/$device.command"; sim launchctl setenv AS_ROOT "$root"
+passcode=; [ "$2" = passcode ] && passcode=123456; sim launchctl setenv AS_PASSCODE "$passcode"
 old=$(pid '^com.apple.SpringBoard$'); poster=$(pid '^com.apple.PosterBoard$')
 sim launchctl setenv DYLD_INSERT_LIBRARIES "$libraries"
 [ -n "$poster" ] && kill "$poster"; kill "$old"

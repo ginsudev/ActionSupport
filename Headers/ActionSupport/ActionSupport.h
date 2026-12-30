@@ -16,6 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol ASPAction <NSObject>
 
 /// Called when the user presses and holds the button until it fires.
+/// This can be while the device is locked. Set `ASPRequiresUnlock` in Info.plist to have iOS unlock it first.
 - (void)perform;
 
 @optional

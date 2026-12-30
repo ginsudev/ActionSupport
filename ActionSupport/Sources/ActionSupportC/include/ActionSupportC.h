@@ -131,4 +131,27 @@ ASP_WEAK_CLASS @interface CSQuickAction : NSObject
 - (void)fireAction NS_SWIFT_NAME(fireAction());
 @end
 
+#pragma mark - Unlocking (SpringBoard, SpringBoardServices)
+
+ASP_WEAK_CLASS @interface SBFUserAuthenticationController : NSObject
+- (BOOL)hasPasscodeSet;
+/// True once a passcode, Face ID or Touch ID is accepted, even while the lock screen is still showing.
+- (BOOL)isAuthenticated;
+@end
+
+@protocol ASPSpringBoardApplication <NSObject>
+@optional
+- (nullable SBFUserAuthenticationController *)authenticationController;
+@end
+
+/// Asks for the passcode or Face ID. iOS uses this for its own controls.
+ASP_WEAK_CLASS @interface SBSLockScreenService : NSObject
+/// Calls back on a background queue, with false if the user cancels.
+- (void)requestPasscodeUnlockUIWithOptions:(nullable id)options
+                            withCompletion:(void (^)(BOOL unlocked))completion
+    NS_SWIFT_NAME(requestPasscodeUnlockUI(options:completion:));
+/// It must be called before the object is released.
+- (void)invalidate;
+@end
+
 NS_ASSUME_NONNULL_END

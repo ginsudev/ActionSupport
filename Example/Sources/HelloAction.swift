@@ -32,3 +32,22 @@ final class StarAction: NSObject, ASPAction {
         NSLog("[ActionSupportExample] star is %@", isOn ? "on" : "off")
     }
 }
+
+/// Shows something private, so its Info.plist entry has `ASPRequiresUnlock`. It only runs once the device is unlocked.
+@objc(ASPExamplePrivateAction)
+final class PrivateAction: NSObject, ASPAction {
+    private var window: UIWindow?
+
+    func perform() {
+        NSLog("[ActionSupportExample] private note")
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        let alert = UIAlertController(title: "Private Note", message: "Only you can see this.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in self.window = nil })
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert
+        window.rootViewController = UIViewController()
+        window.isHidden = false
+        window.rootViewController?.present(alert, animated: true)
+        self.window = window
+    }
+}

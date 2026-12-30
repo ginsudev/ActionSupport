@@ -25,10 +25,17 @@ The same code ran on all three versions, with real touches on the simulator's sc
 | ActionSupport removed: no button, no crash | Yes | Yes | Yes |
 | Provider removed: no button, no crash | Yes | Yes | Yes |
 | Put back: the button returns | Yes | Yes | Yes |
+| `ASPRequiresUnlock`, locked: iOS asks for the passcode first, then it runs | Yes | Yes | Yes |
+| Passcode screen left without unlocking: it doesn't run | Yes (Cancel, wrong passcode) | Yes (screen turned off) | Yes (screen turned off) |
+| Already unlocked, still on the lock screen: runs without asking | Yes | Not tried | Yes |
+| No passcode set: runs without asking | Yes | Not tried | Not tried |
+| Without the key, locked: runs without asking | Not tried | Yes | Not tried |
 
 "Removed" means restarting without loading ActionSupport, or with an empty provider folder. No package was uninstalled.
 
 Two things were forced, because the simulator has no torch or camera: iOS was told the device supports quick actions, and an empty slot stood in for the missing flashlight. Both are in the test driver (`Simulator/driver.m`), not in ActionSupport.
+
+Simulators have no passcode either, so the driver pretends one is set. The passcode screen and the unlocking are iOS's own, but the check of the passcode isn't. On 26.5 and 27.3, the key was turned on for an existing example action.
 
 The rootful and rootless packages both build, for arm64 and arm64e. Neither has been installed.
 
@@ -101,6 +108,16 @@ This part runs in SpringBoard.
 
 ActionSupport hooks step 1. If the identity is one of ours and its provider is installed, it returns its own `CSQuickAction` subclass, which calls the developer's class. Otherwise it leaves everything to iOS. The highlight for toggles, the press animation and the layout are all Apple's.
 
+### Asking for the passcode
+
+Apple's controls get this from their App Intent's `authenticationPolicy`, and iOS then shows the passcode screen itself (**Read**). Our actions have no App Intent, so `ASPRequiresUnlock` does the same job:
+
+1. If SpringBoard's `SBFUserAuthenticationController` says a passcode is set and the user isn't authenticated, the device is locked. If it can't say, it counts as locked.
+2. `SBSLockScreenService` shows iOS's passcode screen, as Apple's own prompt can (**Read**). With Face ID it should try that first (**Unknown**).
+3. The action runs only if that reports success. If the service is missing, it doesn't run.
+
+After the passcode, the user is back on the unlocked lock screen, not the Home Screen.
+
 ## 5. Bundles on disk or real control extensions
 
 | | Bundles on disk (chosen) | WidgetKit control extensions |
@@ -135,6 +152,7 @@ A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/Act
 | `ASPSymbolName` | No | SF Symbol. A puzzle piece if missing |
 | `ASPSelectedSymbolName` | No | SF Symbol while a toggle is on |
 | `ASPToggle` | No | The action has an on and off state |
+| `ASPRequiresUnlock` | No | While the device is locked, ask for Face ID or the passcode before running. Off by default |
 
 ### The class
 
@@ -154,11 +172,11 @@ Optional extras are `symbolName`, to change the icon as things happen, and `touc
 
 iOS runs quick actions on a press and hold, never a tap, so the protocol has one `perform` and not separate tap and hold methods.
 
-There's one instance of each class. It's created the first time a lock screen needs it, and stays until SpringBoard restarts. [Example](Example) is a complete provider with a button and a toggle.
+There's one instance of each class. It's created the first time a lock screen needs it, and stays until SpringBoard restarts. [Example](Example) is a complete provider with a button, a toggle and an action that needs unlocking.
 
 ### What providers should know
 
-- The code runs in SpringBoard, on the main thread, and also **while the device is locked**. ActionSupport doesn't ask for a passcode.
+- The code runs in SpringBoard, on the main thread, and also **while the device is locked**. Set `ASPRequiresUnlock` for anything that shows private information or changes something a stranger shouldn't. Only `perform` waits for it: `touchBegan`, `touchEnded`, `symbolName` and `isOn` are still used while locked.
 - Installing or removing a provider needs SpringBoard and PosterBoard to restart. The Makefile's `INSTALL_TARGET_PROCESSES` does both.
 
 ## Needs a real device
@@ -169,16 +187,15 @@ In the order I'd check them:
 2. **Do tweaks load into PosterBoard?**
 3. **The two buttons together**, with a real flashlight and camera.
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
-5. **With a passcode**, with Always-On, and haptics.
+5. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.
 
 Also not tried: iOS 18.0 (all 11 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
 
 ## Still to decide
 
-1. **Should an action be able to ask for the passcode first?** I'd add an optional `ASPRequiresUnlock` key before the first release. Without it, each developer has to handle locked devices alone.
-2. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
-3. **Icons.** Only SF Symbols for now. Custom images could be added, but would need the button's own drawing to be hooked.
-4. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
+1. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
+2. **Icons.** Only SF Symbols for now. Custom images could be added, but would need the button's own drawing to be hooked.
+3. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
 
 ## What's in this folder
 

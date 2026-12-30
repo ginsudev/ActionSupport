@@ -29,6 +29,55 @@ static void trace(NSString *className, const char *name, unsigned count) {
     if (!class_addMethod(cls, sel, new, method_getTypeEncoding(method))) method_setImplementation(method, new);
 }
 
+#pragma mark - Pretend passcode
+
+static BOOL locked;
+
+static void replace(Class cls, const char *name, id block) {
+    Method method = class_getInstanceMethod(cls, sel_registerName(name));
+    if (method) method_setImplementation(method, imp_implementationWithBlock(block));
+}
+
+static void lockStateChanged(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        id controller = get(UIApplication.sharedApplication, "authenticationController");
+        id bag = get(NSClassFromString(@"SBFMobileKeyBag"), "sharedInstance");
+        ((void (*)(id, SEL))objc_msgSend)(controller, sel_registerName("_invalidateCachedPasscodeLockState"));
+        ((void (*)(id, SEL, id, id))objc_msgSend)(controller, sel_registerName("keybag:extendedStateDidChange:"), bag, get(bag, "extendedState"));
+        ((void (*)(id, SEL))objc_msgSend)(controller, sel_registerName("_noteDeviceLockStateMayHaveChangedForExternalReasons"));
+        LOG(@"PASSCODE locked=%d", locked);
+    });
+}
+
+/// Makes SpringBoard believe a passcode is set. The simulator has no key bag, so this is the closest there is.
+static void setPasscode(NSString *passcode) {
+    Class bag = NSClassFromString(@"SBFMobileKeyBag");
+    id (^state)(id) = ^id(id me) {
+        id state = [NSClassFromString(@"SBFMutableMobileKeyBagState") new];
+        ((void (*)(id, SEL, long long))objc_msgSend)(state, sel_registerName("setLockState:"), locked ? 2 : 0);
+        return state;
+    };
+    // The simulator's class lacks this, and SpringBoard calls it.
+    class_addMethod(NSClassFromString(@"SBFUserAuthenticationModelJournaledDefaults"), sel_registerName("refreshBlockedState"),
+                    imp_implementationWithBlock(^(id me) {}), "v@:");
+    replace(bag, "hasPasscodeSet", ^BOOL(id me) { return YES; });
+    replace(bag, "state", state);
+    replace(bag, "extendedState", state);
+    replace(bag, "lockSkippingGracePeriod:", ^(id me, BOOL skip) { locked = YES; lockStateChanged(); });
+    replace(bag, "lockSkippingGracePeriod:endingContinuityUnlock:", ^(id me, BOOL skip, BOOL end) { locked = YES; lockStateChanged(); });
+    replace(bag, "unlockWithOptions:error:", ^BOOL(id me, id options, NSError *__autoreleasing *error) {
+        id entered = get(options, "passcode");
+        if ([entered isKindOfClass:NSData.class]) entered = [[NSString alloc] initWithData:entered encoding:NSUTF8StringEncoding];
+        BOOL right = [entered isEqual:passcode];
+        LOG(@"PASSCODE entered, right=%d", right);
+        if (right) locked = NO;
+        else if (error) *error = [NSError errorWithDomain:@"SBFMobileKeyBagErrorDomain" code:-3 userInfo:nil];
+        return right;
+    });
+}
+
+#pragma mark - Commands
+
 static void state(void) {
     id cover = get(get(NSClassFromString(@"SBLockScreenManager"), "sharedInstance"), "coverSheetViewController");
     NSMutableArray *buttons = [NSMutableArray array];
@@ -37,8 +86,13 @@ static void state(void) {
         id action = get(button, "action");
         CGRect frame = [button convertRect:button.bounds toView:nil];
         LOG(@"BUTTON %@ x=%.0f y=%.0f hidden=%d selected=%d symbol=%@", action, frame.origin.x, frame.origin.y, button.hidden, ((UIControl *)button).selected, get(action, "symbolName"));
+        UIView *glyph = get(button, "glyphView");
+        CGRect visible = [glyph convertRect:glyph.bounds toView:nil];
+        LOG(@"GLYPH %@ bounds=%.1fx%.1f on screen=%.1fx%.1f transform=%@", glyph.class, glyph.bounds.size.width, glyph.bounds.size.height, visible.size.width, visible.size.height, NSStringFromCGAffineTransform(glyph.transform));
+        for (UIView *sub in glyph.subviews) LOG(@"  %@ frame=%@ transform=%@", sub.class, NSStringFromCGRect(sub.frame), NSStringFromCGAffineTransform(sub.transform));
     }
-    LOG(@"STATE done, %lu buttons", (unsigned long)buttons.count);
+    LOG(@"STATE done, %lu buttons, lock screen showing=%d, passcode locked=%d", (unsigned long)buttons.count,
+        ((BOOL (*)(id, SEL))objc_msgSend)(get(NSClassFromString(@"SBLockScreenManager"), "sharedInstance"), sel_registerName("isUILocked")), locked);
 }
 
 /// Fires a button through the view controller, as a real press does. For when touches can't be sent.
@@ -67,6 +121,7 @@ __attribute__((constructor)) static void start(void) {
     trace(@"CSQuickActionsViewController", "_validActionForAction:", 1);
     trace(@"PRQuickActionEditingViewController", "_validateControl:", 1);
     if (!springBoard) return;
+    if (strlen(getenv("AS_PASSCODE") ?: "")) setPasscode(@(getenv("AS_PASSCODE")));
     // Without a torch or camera, iOS's own actions are nil here, and it then shows neither button. Fill the gap.
     Class controller = NSClassFromString(@"CSQuickActionsViewController");
     SEL make = sel_registerName("_quickActionForConfiguration:");
@@ -85,6 +140,8 @@ __attribute__((constructor)) static void start(void) {
         if ([command hasPrefix:@"state"]) state();
         if ([command hasPrefix:@"fire leading"]) fire(NO);
         if ([command hasPrefix:@"fire trailing"]) fire(YES);
+        if ([command hasPrefix:@"changed "]) [NSNotificationCenter.defaultCenter postNotificationName:@"com.ginsu.actionsupport.action-did-change" object:[command substringFromIndex:8]];
+        if ([command hasPrefix:@"recognise"]) { locked = NO; lockStateChanged(); }
     });
     dispatch_resume(timer);
 }
