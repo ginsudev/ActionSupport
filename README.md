@@ -25,6 +25,8 @@ make package ROOTLESS=1   # Rootless
 
 Run the same commands in `Example` for the example.
 
+To work on it in Xcode, run `make spm` and open `ActionSupport/Package.swift`. For the example, do the same in `Example`.
+
 To try it in a booted simulator:
 
 ```bash

@@ -2,7 +2,7 @@ Package: com.ginsu.actionsupport.example
 Name: ActionSupport Example
 Version: 0.1.0
 Architecture: iphoneos-arm
-Description: Two example lock screen quick actions.
+Description: Three example lock screen quick actions.
 Maintainer: Ginsu
 Author: Ginsu
 Section: Tweaks

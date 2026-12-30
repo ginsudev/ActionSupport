@@ -5,6 +5,7 @@
 .swiftpm
 .netrc
 .swift-version
+Package.resolved
 
 # Theos
 .theos
