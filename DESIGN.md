@@ -75,7 +75,7 @@ Step 4 is where ActionSupport adds its sections. That's enough to list them, but
 
 Each control on screen is a `CHUISControlInstance`, and all of them are made by `+[CHUISControlInstanceFactory instanceOfType:instanceIdentity:]` (**Read** on 26.5). ActionSupport hooks that and returns its own subclass for its actions. Apple's version asks the control's extension for a name and icon in `activate`. Ours fills them in there instead.
 
-That's a class method, which Shook can't hook, so `ControlInstanceHooks` calls `MSHookMessageEx` directly for now. This hook was tried on 18.5 and 26.5. The 27.3 results above are from the earlier version, which hooked the controls themselves.
+That's a class method, so the hook's type is `NSObject.Type.self`, which needs Shook from 31 December 2026 or later. An older one compiles it but hooks nothing. This was tried on 18.5, and on 26.5 before it used Shook. The 27.3 results above are from an earlier version, which hooked the controls themselves.
 
 ActionSupport asks for the section regardless of who opened the gallery. The hooks only load in PosterBoard, so Control Centre isn't affected.
 
