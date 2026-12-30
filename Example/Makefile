@@ -1,0 +1,20 @@
+export ARCHS = arm64 arm64e
+export TARGET = iphone:clang:26.5:18.0
+
+ROOTLESS ?= 0
+INSTALL_TARGET_PROCESSES = SpringBoard PosterBoard
+PACKAGE_VERSION = 0.1.0
+
+ifeq ($(ROOTLESS),1)
+	export THEOS_PACKAGE_SCHEME = rootless
+endif
+
+include $(THEOS)/makefiles/common.mk
+
+BUNDLE_NAME = ActionSupportExample
+
+ActionSupportExample_FILES = $(wildcard Sources/*.swift)
+ActionSupportExample_SWIFTFLAGS = -I../Headers/ActionSupport
+ActionSupportExample_INSTALL_PATH = /Library/ActionSupport/Actions
+
+include $(THEOS_MAKE_PATH)/bundle.mk
