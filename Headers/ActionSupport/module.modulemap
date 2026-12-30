@@ -1,0 +1,4 @@
+module ActionSupportAPI {
+    header "ActionSupport.h"
+    export *
+}

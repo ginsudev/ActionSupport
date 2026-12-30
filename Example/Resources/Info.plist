@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.ginsu.actionsupport.example</string>
+	<key>CFBundleDisplayName</key>
+	<string>Example Actions</string>
+	<key>CFBundleExecutable</key>
+	<string>ActionSupportExample</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>ASPActions</key>
+	<array>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example.hello</string>
+			<key>ASPTitle</key>
+			<string>Say Hello</string>
+			<key>ASPSymbolName</key>
+			<string>hand.wave.fill</string>
+			<key>ASPClass</key>
+			<string>ASPExampleHelloAction</string>
+		</dict>
+		<dict>
+			<key>ASPIdentifier</key>
+			<string>com.ginsu.actionsupport.example.star</string>
+			<key>ASPTitle</key>
+			<string>Star</string>
+			<key>ASPSymbolName</key>
+			<string>star</string>
+			<key>ASPSelectedSymbolName</key>
+			<string>star.fill</string>
+			<key>ASPToggle</key>
+			<true/>
+			<key>ASPClass</key>
+			<string>ASPExampleStarAction</string>
+		</dict>
+	</array>
+</dict>
+</plist>
