@@ -5,46 +5,28 @@
 
 import ActionSupportC
 import CydiaSubstrate
-import Shook
+import Foundation
 
-/// Draws our actions in the picker and the editor.
-@HookGroup
-final class ControlInstanceHooks {
+/// Draws our actions in the picker and the editor, by returning our own object when iOS creates one of our controls.
+/// Shook can't hook class methods, so this one is written by hand.
+enum ControlInstanceHooks {
+    private typealias Original = @convention(c) (AnyClass, Selector, CHSControlType, CHSControlInstanceIdentity?) -> AnyObject?
+    private typealias Replacement = @convention(block) (AnyClass, CHSControlType, CHSControlInstanceIdentity?) -> AnyObject?
 
-    @ClassHook("CHUISControlInstance", type: CHUISControlInstance.self)
-    final class CHUISControlInstance_Hook {
+    nonisolated(unsafe) private static var original: IMP?
 
-        /// iOS asks the control's extension for its title and icon here. Ours doesn't exist, so fill them in instead.
-        @Hook("activate")
-        func activate() {
-            guard let action = ActionResolver.resolve(target.control) else { return orig.activate() }
-            // Only the picker has a view model. The editor just takes the icon.
-            target.viewModel?.title = action.title
-            target.viewModel?.iconView = target.iconView
+    static func activate() {
+        guard let factory = NSClassFromString("CHUISControlInstanceFactory") else { return }
+        let selector = NSSelectorFromString("instanceOfType:instanceIdentity:")
+        let replacement: Replacement = { factory, type, identity in
+            if let identity, let action = ActionResolver.resolve(identity.control) {
+                return type == .toggle
+                    ? ProvidedToggleInstance(action: action, identity: identity)
+                    : ProvidedButtonInstance(action: action, identity: identity)
+            }
+            return unsafeBitCast(original, to: Original.self)(factory, selector, type, identity)
         }
-    }
-
-    @ClassHook("CHUISControlInstanceButton", type: CHUISControlInstance.self)
-    final class CHUISControlInstanceButton_Hook {
-        @Property var icon: ActionIconView? = nil
-
-        @Hook("iconView")
-        func iconView() -> AnyObject? {
-            guard let action = ActionResolver.resolve(target.control) else { return orig.iconView() }
-            if icon == nil { icon = ActionIconView(symbolName: action.symbolName) }
-            return icon
-        }
-    }
-
-    @ClassHook("CHUISControlInstanceToggle", type: CHUISControlInstance.self)
-    final class CHUISControlInstanceToggle_Hook {
-        @Property var icon: ActionIconView? = nil
-
-        @Hook("iconView")
-        func iconView() -> AnyObject? {
-            guard let action = ActionResolver.resolve(target.control) else { return orig.iconView() }
-            if icon == nil { icon = ActionIconView(symbolName: action.symbolName) }
-            return icon
-        }
+        // A class method belongs to the class's own class.
+        MSHookMessageEx(object_getClass(factory), selector, imp_implementationWithBlock(replacement), &original)
     }
 }

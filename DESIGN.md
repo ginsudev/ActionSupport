@@ -73,7 +73,9 @@ The wallpaper editor and picker run in `com.apple.PosterBoard`, not in SpringBoa
 
 Step 4 is where ActionSupport adds its sections. That's enough to list them, but the icons stay blank until the extension provider knows the controls too. So there are two more hooks, on `extensions` and `controlDescriptorForControl:`. Both are needed, because Apple's `controlDescriptorForControl:` reads a private list and not `extensions` (**Read** on 18, 26 and 27).
 
-Each control on screen is a `CHUISControlInstance`, and `activate` is where it asks its extension for a name and icon. ActionSupport hooks that and fills in Apple's own view model instead. The editor only asks for an icon, so it has no view model and calls `iconView`. That's hooked on `CHUISControlInstanceButton` and `CHUISControlInstanceToggle`, which each have their own version.
+Each control on screen is a `CHUISControlInstance`, and all of them are made by `+[CHUISControlInstanceFactory instanceOfType:instanceIdentity:]` (**Read** on 26.5). ActionSupport hooks that and returns its own subclass for its actions. Apple's version asks the control's extension for a name and icon in `activate`. Ours fills them in there instead.
+
+That's a class method, which Shook can't hook, so `ControlInstanceHooks` calls `MSHookMessageEx` directly for now. This hook was tried on 18.5 and 26.5. The 27.3 results above are from the earlier version, which hooked the controls themselves.
 
 ActionSupport asks for the section regardless of who opened the gallery. The hooks only load in PosterBoard, so Control Centre isn't affected.
 
@@ -129,8 +131,8 @@ After the passcode, the user is back on the unlocked lock screen, not the Home S
 | Developer ships | A bundle with an Info.plist and one class | An app containing a control extension, App Intents and signing entitlements |
 | Runs in | SpringBoard, so it can do anything a tweak can | A sandboxed extension. It has to message SpringBoard to do tweak things |
 | Appears on the home screen | No | The app does, unless it's hidden |
-| Depends on private API | Yes: 7 hooked methods in 6 classes | Almost none |
-| After an iOS update | May break. All 7 have the same types in 18.0, 18.5, 26.5 and 27.3 | Should keep working |
+| Depends on private API | Yes: 5 hooked methods in 4 classes | Almost none |
+| After an iOS update | May break. All 5 have the same types in 18.0, 18.5, 26.5 and 27.3 | Should keep working |
 | Slow or faulty code | Can hang or crash SpringBoard | Can't |
 | Also in Control Centre and on the Action Button | No, but could be added | Yes |
 | Uninstalling | iOS hides the button | iOS hides the button |
@@ -205,7 +207,7 @@ In the order I'd check them:
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
 5. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.
 
-Also not tried: iOS 18.0 (all 7 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
+Also not tried: iOS 18.0 (all 5 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
 
 ## Still to decide
 

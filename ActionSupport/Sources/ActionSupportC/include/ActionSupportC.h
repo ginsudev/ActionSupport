@@ -64,12 +64,26 @@ ASP_WEAK_CLASS @interface CHUISControlIconView : UIView
 @property (nonatomic, strong, nullable) CHUISControlIconView *iconView;
 @end
 
+/// Which control to draw, and how much of it.
+ASP_WEAK_CLASS @interface CHSControlInstanceIdentity : NSObject
+@property (nonatomic, readonly, nullable) CHSControlIdentity *control;
+@end
+
 /// A live control. The picker, the wallpaper editor and the lock screen all draw one of these.
 ASP_WEAK_CLASS @interface CHUISControlInstance : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
 @property (nonatomic, readonly, nullable) CHUISControlIconView *iconView;
 /// Nil when only the icon was asked for, as the wallpaper editor does.
 @property (nonatomic, readonly, nullable) id<ASPControlViewModel> viewModel;
+- (instancetype)init NS_UNAVAILABLE;
+- (instancetype)initWithInstanceIdentity:(CHSControlInstanceIdentity *)identity NS_DESIGNATED_INITIALIZER;
+- (void)activate;
+@end
+
+ASP_WEAK_CLASS @interface CHUISControlInstanceButton : CHUISControlInstance
+@end
+
+ASP_WEAK_CLASS @interface CHUISControlInstanceToggle : CHUISControlInstance
 @end
 
 #pragma mark - The picker (ControlCenterUIServices, SpringBoardHome)
