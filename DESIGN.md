@@ -144,7 +144,7 @@ A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/Act
 
 ### Info.plist
 
-`CFBundleIdentifier` and `CFBundleExecutable` are required. `CFBundleDisplayName` is the section's name in the picker. `ASPActions` is a list with one dictionary for each action:
+`CFBundleIdentifier` and `CFBundleExecutable` are required. The identifier is saved with the user's choice too, so never change it. `CFBundleDisplayName` is the section's name in the picker. `ASPActions` is a list with one dictionary for each action:
 
 | Key | Required | Meaning |
 |---|---|---|
