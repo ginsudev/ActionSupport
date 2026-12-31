@@ -1,0 +1,25 @@
+# Asking for unlock
+
+Actions run while the device is locked, so anyone holding it can use them. Set `ASPRequiresUnlock` for anything that shows private information, or changes something a stranger shouldn't.
+
+## Example
+
+```xml
+<key>ASPRequiresUnlock</key>
+<true/>
+```
+
+That's all. There's nothing to add to the class.
+
+## What happens
+
+| Device | Result |
+|--------|--------|
+| Locked | iOS asks the user to unlock, then `perform` runs |
+| Locked, and the user cancels | `perform` doesn't run |
+| Already unlocked | `perform` runs straight away |
+| No passcode set | `perform` runs straight away |
+
+After unlocking, the user is still on the lock screen, not the Home Screen.
+
+> **Warning:** Only `perform` waits. `isOn`, `image`, `touchBegan` and `touchEnded` are still used while locked, so don't show anything private in an icon.

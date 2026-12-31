@@ -208,76 +208,22 @@ Having ActionSupport ship one companion app with a control for every provider do
 
 ## 8. For developers
 
-A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/ActionSupport/Actions` on rootless, or inside the `.jbroot-` folder on RootHide). Its package depends on `com.ginsu.actionsupport`.
+The [README](README.md) has a Quick Start, and [docs](docs) has a page for each feature:
 
-### Info.plist
+- [Info.plist](docs/InfoPlist.md)
+- [Buttons and toggles](docs/ButtonsAndToggles.md)
+- [Icons](docs/Icons.md)
+- [Asking for unlock](docs/Unlocking.md)
+- [Updating](docs/Updating.md)
+- [Where actions appear](docs/Placement.md)
+- [Packaging](docs/Packaging.md)
+- [Troubleshooting](docs/Troubleshooting.md)
 
-`CFBundleIdentifier` and `CFBundleExecutable` are required. The identifier is saved with the user's choice too, so never change it. `CFBundleDisplayName` is the section's name in the picker. `ASPActions` is a list with one dictionary for each action:
+Some of the reasons behind them:
 
-| Key | Required | Meaning |
-|---|---|---|
-| `ASPIdentifier` | Yes | Saved with the user's choice, so never change it |
-| `ASPTitle` | Yes | Name in the picker. Looked up in the bundle's `Localizable.strings` |
-| `ASPClass` | Yes | Objective-C name of the class |
-| `ASPImageName` | No | Image in the bundle, without the extension: `Star` for `Star@2x.png` and `Star@3x.png`. A puzzle piece if missing |
-| `ASPSelectedImageName` | No | Image while a toggle is on. The same as `ASPImageName` if missing |
-| `ASPToggle` | No | The action has an on and off state |
-| `ASPRequiresUnlock` | No | While the device is locked, ask for Face ID or the passcode before running. Off by default |
-
-### The class
-
-[`ActionSupport.h`](Headers/ActionSupport/ActionSupport.h) has the protocol. It has no code, so there's nothing to link to.
-
-```swift
-import ActionSupportAPI
-
-@objc(MyMuteAction)
-final class MuteAction: NSObject, ASPAction {
-    private(set) var isOn = false      // Only for toggles
-    func perform() { isOn.toggle() }
-}
-```
-
-```objc
-#import <ActionSupport/ActionSupport.h>
-
-@interface MyMuteAction : NSObject <ASPAction>
-@property (nonatomic, readwrite) BOOL isOn;    // Only for toggles
-@end
-
-@implementation MyMuteAction
-- (void)perform { self.isOn = !self.isOn; }
-@end
-```
-
-Optional extras are `image` (see below), and `touchBegan` and `touchEnded`, which only the lock screen calls. If the state or image changes by itself, post `ASPActionDidChangeNotification` with the action's identifier.
-
-The lock screen and the Action Button run actions on a press and hold, never a tap, and Control Centre on a tap. So the protocol has one `perform` and not separate tap and hold methods.
-
-There's one instance of each class. It's created the first time the lock screen, Control Centre or the Action Button needs it, and stays until SpringBoard restarts. [ExampleSwift](ExampleSwift) and [ExampleObjC](ExampleObjC) are the same complete provider in each language, with a button, a toggle and an action that needs unlocking.
-
-### Images
-
-There are two ways to give an action an icon, and it can use both:
-
-| | Pickers and editor | Lock screen, Control Centre and Action Button |
-|---|---|---|
-| `ASPImageName` in Info.plist | Yes | Yes |
-| `image` in the class | No, provider code never loads there | Yes, and it's used first |
-
-```swift
-var image: UIImage? { UIImage(systemName: isOn ? "star.fill" : "star") }
-```
-
-- `image` can be any `UIImage`, including an SF Symbol. An action with only this shows a puzzle piece in the picker and editor.
-- It's read again after `perform`, so it can depend on `isOn`. It replaces both of the bundle's images.
-- Images are drawn in one colour, white or dark, so use a transparent background. To keep an image's own colours, return it from `image` with `.withRenderingMode(.alwaysOriginal)`.
-- Any size works, as images are fitted without stretching. A square of 28 points is about right.
-
-### What providers should know
-
-- The code runs in SpringBoard, on the main thread, and also **while the device is locked**. Set `ASPRequiresUnlock` for anything that shows private information or changes something a stranger shouldn't. Only `perform` waits for it: `touchBegan`, `touchEnded`, `image` and `isOn` are still used while locked.
-- Installing or removing a provider needs SpringBoard, PosterBoard and Settings to restart. The Makefile's `INSTALL_TARGET_PROCESSES` does all three.
+- **One `perform`.** The lock screen and the Action Button run actions on a press and hold, never a tap, and Control Centre on a tap. So the protocol doesn't have separate tap and hold methods.
+- **One instance of each action.** It's shared by every place the action appears, which keeps them in step.
+- **Two ways to give an icon.** The pickers and wallpaper editor never load provider code, so they need an image in the bundle. `image` is for icons that change.
 
 ## Needs a real device
 
