@@ -93,8 +93,6 @@ Run `nic.pl` inside the tweak's folder instead. It adds the new project to the t
 | [Where actions appear](docs/Placement.md) | The three places, and what runs an action in each. |
 | [Troubleshooting](docs/Troubleshooting.md) | What to check when an action is missing or does nothing. |
 
-[DESIGN.md](DESIGN.md) explains how it all works.
-
 ## Requirements
 
 - iOS 18 or later
