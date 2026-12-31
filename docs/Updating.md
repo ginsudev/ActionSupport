@@ -1,30 +1,32 @@
 # Updating
 
-`isOn` and `image` are read again after `perform`. If they change at any other time, post `ASPActionDidChangeNotification` with the action's `ASPIdentifier` as the object.
+`isOn` and `image` are read again after `perform`. If they change at any other time, post `ASPActionDidChangeNotification` with the action's `ASPIdentifier` as the object. ActionSupport then redraws the action everywhere it's shown.
 
 ## Example
 
-This toggle switches itself off after a minute:
+This toggle follows Low Power Mode, even when it's changed in Settings. iOS tells your class about the change, and your class tells ActionSupport.
 
 ```swift
 import ActionSupportAPI
 
-@objc(MyMinuteAction)
-final class MinuteAction: NSObject, ASPAction {
-    private(set) var isOn = false
-    private var timer: Timer?
+@objc(MyLowPowerAction)
+final class LowPowerAction: NSObject, ASPAction {
+    var isOn: Bool { ProcessInfo.processInfo.isLowPowerModeEnabled }
 
-    func perform() {
-        isOn.toggle()
-        timer?.invalidate()
-        guard isOn else { return }
-        timer = .scheduledTimer(withTimeInterval: 60, repeats: false) { [weak self] _ in
-            self?.isOn = false
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main
+        ) { _ in
             NotificationCenter.default.post(
                 name: Notification.Name(ASPActionDidChangeNotification),
-                object: "com.example.myactions.minute"
+                object: "com.example.myactions.lowpower"
             )
         }
+    }
+
+    func perform() {
+        // Switch Low Power Mode on or off here.
     }
 }
 ```
@@ -32,27 +34,37 @@ final class MinuteAction: NSObject, ASPAction {
 ```objc
 #import <ActionSupport/ActionSupport.h>
 
-@interface MyMinuteAction : NSObject <ASPAction>
-@property (nonatomic, readwrite) BOOL isOn;
-@property (nonatomic, strong) NSTimer *timer;
+@interface MyLowPowerAction : NSObject <ASPAction>
 @end
 
-@implementation MyMinuteAction
+@implementation MyLowPowerAction
+
+- (BOOL)isOn {
+    return NSProcessInfo.processInfo.lowPowerModeEnabled;
+}
+
+- (instancetype)init {
+    if (self = [super init]) {
+        [NSNotificationCenter.defaultCenter addObserverForName:NSProcessInfoPowerStateDidChangeNotification
+                                                        object:nil
+                                                         queue:NSOperationQueue.mainQueue
+                                                    usingBlock:^(NSNotification *notification) {
+            [NSNotificationCenter.defaultCenter postNotificationName:ASPActionDidChangeNotification
+                                                              object:@"com.example.myactions.lowpower"];
+        }];
+    }
+    return self;
+}
 
 - (void)perform {
-    self.isOn = !self.isOn;
-    [self.timer invalidate];
-    if (!self.isOn) return;
-    __weak typeof(self) weakSelf = self;
-    self.timer = [NSTimer scheduledTimerWithTimeInterval:60 repeats:NO block:^(NSTimer *timer) {
-        weakSelf.isOn = NO;
-        [NSNotificationCenter.defaultCenter postNotificationName:ASPActionDidChangeNotification
-                                                          object:@"com.example.myactions.minute"];
-    }];
+    // Switch Low Power Mode on or off here.
 }
 
 @end
 ```
+
+- Read the real state in `isOn`, as here. Your class is only created when it's first needed, so it misses earlier changes.
+- There's no need to remove the observer. The instance is kept until SpringBoard restarts.
 
 ## When to post it
 
@@ -60,8 +72,10 @@ final class MinuteAction: NSObject, ASPAction {
 |--------|----------|
 | Inside `perform`, before it returns | No |
 | Later, such as after a timer or network request | Yes |
-| From somewhere else, such as your tweak's settings | Yes |
+| From somewhere else, such as a system setting or your tweak's settings | Yes |
 
-- Post it from SpringBoard. It doesn't cross to other processes.
-- Change the state first, then post.
-- It updates every place the action is shown.
+If you store the state yourself, change it first, then post.
+
+## Other processes
+
+`NSNotificationCenter` only works within one process, so post `ASPActionDidChangeNotification` from SpringBoard. If the change happens in another process, such as Settings, send a Darwin notification from there. Observe it in your class with `CFNotificationCenterGetDarwinNotifyCenter`, then post `ASPActionDidChangeNotification`.

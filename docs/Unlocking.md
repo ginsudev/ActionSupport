@@ -16,10 +16,10 @@ That's all. There's nothing to add to the class. Private Note in [ExampleSwift](
 | Device | Result |
 |--------|--------|
 | Locked | iOS asks the user to unlock, then `perform` runs |
-| Locked, and the user cancels | `perform` doesn't run |
+| Locked, and the user cancels | `perform` doesn't run, and a toggle stays as it was |
 | Already unlocked | `perform` runs straight away |
 | No passcode set | `perform` runs straight away |
 
 After unlocking, the user is still on the lock screen, not the Home Screen.
 
-> **Warning:** Only `perform` waits. `isOn`, `image`, `touchBegan` and `touchEnded` are still used while locked, so don't show anything private in an icon.
+> **Warning:** Only `perform` waits for the unlock, so a toggle doesn't change until then. Its icon and on or off state still show while locked, so don't put anything private in them. `touchBegan` and `touchEnded` don't wait either.
