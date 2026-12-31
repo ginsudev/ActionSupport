@@ -30,7 +30,7 @@ Then name them in Info.plist, without `@2x` or the extension:
 <string>StarFilled</string>
 ```
 
-`ASPSelectedImageName` is only for toggles, and shows while they're on.
+`ASPSelectedImageName` is only for toggles, and shows while they're on. These are the images in [ExampleSwift](../ExampleSwift/Resources).
 
 - Use a transparent background. Icons are drawn in one colour, white or dark.
 - 28 × 28 points is a good size, so 56 pixels for `@2x` and 84 for `@3x`. Other sizes are fitted without stretching.

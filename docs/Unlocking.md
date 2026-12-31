@@ -9,7 +9,7 @@ Actions run while the device is locked, so anyone holding it can use them. Set `
 <true/>
 ```
 
-That's all. There's nothing to add to the class.
+That's all. There's nothing to add to the class. Private Note in [ExampleSwift](../ExampleSwift) and [ExampleObjC](../ExampleObjC) uses it.
 
 ## What happens
 

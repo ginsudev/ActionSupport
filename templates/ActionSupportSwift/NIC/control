@@ -1,0 +1,2 @@
+name "iphone/ActionSupportSwift"
+constrain "control" to package

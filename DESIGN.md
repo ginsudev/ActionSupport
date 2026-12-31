@@ -216,7 +216,6 @@ The [README](README.md) has a Quick Start, and [docs](docs) has a page for each 
 - [Asking for unlock](docs/Unlocking.md)
 - [Updating](docs/Updating.md)
 - [Where actions appear](docs/Placement.md)
-- [Packaging](docs/Packaging.md)
 - [Troubleshooting](docs/Troubleshooting.md)
 
 Some of the reasons behind them:
@@ -250,6 +249,7 @@ Also not tried: iOS 18.0 (all 6 methods are in its class list), iPad, searching 
 | `ActionSupport` | The tweak, for SpringBoard, PosterBoard and Settings |
 | `Headers` | The protocol developers use |
 | `ExampleSwift`, `ExampleObjC` | The same example provider in each language, each with its own package |
+| `templates` | Theos templates for a new provider in each language, installed by `install-to-theos.sh` |
 | `Simulator` | Builds and runs it all in a simulator, without a jailbreak |
 
 `ActionSupport` isn't linked to Apple's private frameworks. Its private classes are weak and found at run time in frameworks the process already has. That keeps CoverSheet out of PosterBoard, and avoids `ChronoServices.tbd` in the 26.5 SDK, which the linker rejects.

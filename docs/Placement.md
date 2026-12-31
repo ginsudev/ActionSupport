@@ -1,6 +1,6 @@
 # Where actions appear
 
-Every action is offered in all three places. There's no key to limit that yet.
+Every action is offered in all three places.
 
 | Place | The user adds it in | What runs it |
 |-------|---------------------|--------------|

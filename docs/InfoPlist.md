@@ -24,7 +24,7 @@ Your bundle's Info.plist lists its actions. The pickers read only this file and 
 </array>
 ```
 
-Add a `<dict>` for each action. They're shown in the same order.
+Add a `<dict>` for each action. They're shown in the same order. For a complete file with three actions, see [ExampleSwift](../ExampleSwift/Resources/Info.plist).
 
 ## Action keys
 

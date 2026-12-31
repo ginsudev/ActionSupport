@@ -7,7 +7,7 @@ ActionSupport logs problems with your class from SpringBoard. Search the device'
 - The bundle is in `/Library/ActionSupport/Actions` (inside `/var/jb` on rootless), and its name ends in `.bundle`.
 - Info.plist has a `CFBundleIdentifier`.
 - The action has `ASPIdentifier`, `ASPTitle` and `ASPClass`, all spelt correctly.
-- SpringBoard, PosterBoard and Settings have [restarted](Packaging.md#restarting) since you installed it.
+- SpringBoard, PosterBoard and Settings have restarted since you installed it.
 
 ## It's in the picker, but does nothing or has no button
 

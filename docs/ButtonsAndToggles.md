@@ -74,6 +74,8 @@ final class StarAction: NSObject, ASPAction {
 
 ActionSupport doesn't save the state. Save it yourself if it should survive a respring.
 
+See Say Hello and Star in the [Swift](../ExampleSwift/Sources/HelloAction.swift) or [Objective-C](../ExampleObjC/Sources/HelloAction.m) example for a working button and toggle.
+
 ## Everything in `ASPAction`
 
 | Member | Required | Description |
@@ -85,6 +87,6 @@ ActionSupport doesn't save the state. Save it yourself if it should survive a re
 
 ## Good to know
 
-- Your code runs in SpringBoard, on the main thread. Slow code freezes the phone, and a crash is a respring.
+- Your code runs in SpringBoard, on the main thread.
 - It can run while the device is locked. See [Asking for unlock](Unlocking.md).
 - There's one instance of each action, shared by every place it appears. It's created when first needed, with `init`, and kept until SpringBoard restarts.
