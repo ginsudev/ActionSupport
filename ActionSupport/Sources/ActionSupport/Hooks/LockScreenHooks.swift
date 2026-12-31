@@ -19,8 +19,14 @@ final class LockScreenHooks {
             guard let control = (configuration as? CSQuickActionSystemControl)?.controlIdentity,
                   let info = ActionResolver.resolve(control)
             else { return orig.quickAction(configuration) }
-            guard let action = ActionInstanceResolver.resolve(info) else { return CSEmptyQuickAction() }
-            return ProvidedQuickAction(info: info, action: action, control: control)
+            let identity = CHSControlInstanceIdentity(
+                control: control,
+                contentType: .live,
+                hostIdentifier: ActionResolver.containerIdentifier,
+                configurationIdentifier: info.identifier
+            )
+            guard let live = LiveActionResolver.resolve(info, for: identity) else { return CSEmptyQuickAction() }
+            return ProvidedQuickAction(live: live, control: control, identity: identity)
         }
     }
 }

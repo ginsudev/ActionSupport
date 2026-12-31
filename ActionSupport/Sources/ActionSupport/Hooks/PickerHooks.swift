@@ -8,7 +8,7 @@ import CydiaSubstrate
 import Shook
 import UIKit
 
-/// Adds a section for each provider to the picker.
+/// Adds a section for each provider to the lock screen's and Control Centre's pickers.
 @HookGroup
 final class PickerHooks {
 

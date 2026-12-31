@@ -1,15 +1,16 @@
 import ActionSupportAPI
 import UIKit
 
-/// Shows a greeting on the lock screen for two seconds.
+/// Shows a greeting for two seconds.
 @objc(ASPExampleSwiftHelloAction)
 final class HelloAction: NSObject, ASPAction {
     func perform() {
         NSLog("[ActionSupportExampleSwift] hello")
-        guard let window = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).flatMap(\.windows)
-            .last(where: { !$0.isHidden && NSStringFromClass(type(of: $0)) == "SBCoverSheetWindow" })
-        else { return }
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        // Its own window, so it's above both the lock screen and Control Centre.
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert
+        window.isUserInteractionEnabled = false
         let label = UILabel()
         label.text = "Hello from a tweak"
         label.font = .preferredFont(forTextStyle: .title2)
@@ -18,7 +19,8 @@ final class HelloAction: NSObject, ASPAction {
         label.textAlignment = .center
         label.frame = CGRect(x: 40, y: window.bounds.midY, width: window.bounds.width - 80, height: 60)
         window.addSubview(label)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { label.removeFromSuperview() }
+        window.isHidden = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { window.isHidden = true }
     }
 }
 
@@ -38,7 +40,7 @@ final class StarAction: NSObject, ASPAction {
 final class PrivateAction: NSObject, ASPAction {
     private var window: UIWindow?
 
-    /// Used on the lock screen instead of the bundle's image, which the picker still needs.
+    /// Used on the lock screen and in Control Centre instead of the bundle's image, which the pickers still need.
     var image: UIImage? { UIImage(systemName: "lock.doc.fill") }
 
     func perform() {

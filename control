@@ -2,7 +2,7 @@ Package: com.ginsu.actionsupport
 Name: ActionSupport
 Version: 0.1.0
 Architecture: iphoneos-arm
-Description: Lets tweaks add their own lock screen quick actions.
+Description: Lets tweaks add their own actions to the lock screen and Control Centre.
 Maintainer: Ginsu
 Author: Ginsu
 Section: Tweaks

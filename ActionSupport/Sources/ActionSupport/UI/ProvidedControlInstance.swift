@@ -5,44 +5,62 @@
 
 import ActionSupportC
 
-// A provider's action in the picker and the editor. iOS would ask the control's extension for its title and icon in
-// `activate`. Ours doesn't exist, so these fill them in instead. Only the picker has a view model. The editor and the lock
-// screen just take the icon.
+// A provider's action, wherever iOS draws a control. iOS would ask the control's extension for its title, icon and state.
+// Ours doesn't exist, so these fill them in instead. Apple has separate classes for buttons and toggles, so `ProvidedControl`
+// has the parts they share.
 
 @objc(ASPProvidedButtonInstance)
 final class ProvidedButtonInstance: CHUISControlInstanceButton {
-    private let action: ActionDescription
-    let icon: ActionIconView
+    private let provided: ProvidedControl
+    private lazy var liveViewModel = CHUISControlButtonViewModel(iconView: provided.icon)
 
     init(action: ActionDescription, identity: CHSControlInstanceIdentity) {
-        self.action = action
-        self.icon = ActionIconView(image: ActionImageResolver.resolve(action))
+        provided = ProvidedControl(action: action, identity: identity)
         super.init(instanceIdentity: identity)
+        provided.connect(self)
     }
 
-    override var iconView: CHUISControlIconView? { icon }
+    override var iconView: CHUISControlIconView? { provided.icon }
+    override var viewModel: ASPControlViewModel? { provided.live == nil ? super.viewModel : liveViewModel }
 
-    override func activate() {
-        viewModel?.title = action.title
-        viewModel?.iconView = icon
+    override func activate() { provided.fill(viewModel) }
+    override func performAction(_ completion: ((Error?) -> Void)?) { provided.run(completion) }
+
+    override func registerObserver(_ observer: CHUISControlInstanceObserver) {
+        super.registerObserver(observer)
+        provided.observers.add(observer)
+    }
+
+    override func unregisterObserver(_ observer: CHUISControlInstanceObserver) {
+        super.unregisterObserver(observer)
+        provided.observers.remove(observer)
     }
 }
 
 @objc(ASPProvidedToggleInstance)
 final class ProvidedToggleInstance: CHUISControlInstanceToggle {
-    private let action: ActionDescription
-    let icon: ActionIconView
+    private let provided: ProvidedControl
+    private lazy var liveViewModel = CHUISControlToggleViewModel(iconView: provided.icon)
 
     init(action: ActionDescription, identity: CHSControlInstanceIdentity) {
-        self.action = action
-        self.icon = ActionIconView(image: ActionImageResolver.resolve(action))
+        provided = ProvidedControl(action: action, identity: identity)
         super.init(instanceIdentity: identity)
+        provided.connect(self) { [weak self] isOn in self?.liveViewModel.state = isOn }
     }
 
-    override var iconView: CHUISControlIconView? { icon }
+    override var iconView: CHUISControlIconView? { provided.icon }
+    override var viewModel: ASPControlViewModel? { provided.live == nil ? super.viewModel : liveViewModel }
 
-    override func activate() {
-        viewModel?.title = action.title
-        viewModel?.iconView = icon
+    override func activate() { provided.fill(viewModel) }
+    override func performAction(_ completion: ((Error?) -> Void)?) { provided.run(completion) }
+
+    override func registerObserver(_ observer: CHUISControlInstanceObserver) {
+        super.registerObserver(observer)
+        provided.observers.add(observer)
+    }
+
+    override func unregisterObserver(_ observer: CHUISControlInstanceObserver) {
+        super.unregisterObserver(observer)
+        provided.observers.remove(observer)
     }
 }

@@ -7,7 +7,7 @@ import UIKit
 
 /// Finds an action's image, falling back to a puzzle piece.
 enum ActionImageResolver {
-    /// `live` is the image from the provider's code, which only the lock screen has.
+    /// `live` is the image from the provider's code, which only the lock screen and Control Centre have.
     static func resolve(_ action: ActionDescription, live: UIImage? = nil, isOn: Bool = false) -> UIImage? {
         let image = live
             ?? (isOn ? named(action.selectedImageName, in: action.bundle) : nil)

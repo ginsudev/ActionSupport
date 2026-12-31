@@ -6,7 +6,7 @@
 import ActionSupportC
 import UIKit
 
-/// An action's icon, in the picker, the wallpaper editor and the lock screen. iOS sets the font to size it.
+/// An action's icon, in the pickers, the wallpaper editor, the lock screen and Control Centre. iOS sets the font to size it.
 @objc(ASPActionIconView)
 final class ActionIconView: CHUISControlIconView {
     /// How big other images are next to the font, to match SF Symbols.

@@ -64,24 +64,53 @@ ASP_WEAK_CLASS @interface CHUISControlIconView : UIView
 @property (nonatomic, strong, nullable) CHUISControlIconView *iconView;
 @end
 
+ASP_WEAK_CLASS @interface CHUISControlButtonViewModel : NSObject <ASPControlViewModel>
+- (instancetype)initWithIconView:(CHUISControlIconView *)iconView;
+@end
+
+ASP_WEAK_CLASS @interface CHUISControlToggleViewModel : NSObject <ASPControlViewModel>
+@property (nonatomic) BOOL state;
+- (instancetype)initWithIconView:(CHUISControlIconView *)iconView;
+@end
+
+typedef NS_ENUM(NSUInteger, CHSControlContentType) {
+    /// On the lock screen and in Control Centre. The wallpaper editor asks for this too, but only uses the icon.
+    CHSControlContentTypeLive = 0,
+    /// In a picker.
+    CHSControlContentTypePreview = 1,
+};
+
 /// Which control to draw, and how much of it.
 ASP_WEAK_CLASS @interface CHSControlInstanceIdentity : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
+@property (nonatomic, readonly) CHSControlContentType contentType;
 - (instancetype)initWithControl:(CHSControlIdentity *)control
-                    contentType:(NSUInteger)type
+                    contentType:(CHSControlContentType)type
                  hostIdentifier:(NSString *)host
         configurationIdentifier:(NSString *)configuration;
 @end
 
-/// A live control. The picker, the wallpaper editor and the lock screen all draw one of these.
+@class CHUISControlInstance;
+
+/// Whatever is drawing a control.
+@protocol CHUISControlInstanceObserver <NSObject>
+@optional
+- (void)controlInstanceViewModelDidChange:(CHUISControlInstance *)instance;
+@end
+
+/// A control. The pickers, the wallpaper editor, the lock screen and Control Centre all draw one of these.
 ASP_WEAK_CLASS @interface CHUISControlInstance : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
 @property (nonatomic, readonly, nullable) CHUISControlIconView *iconView;
-/// Nil when only the icon was asked for, as the wallpaper editor does.
+/// Nil until the control's extension answers, except in a picker. Ours never would.
 @property (nonatomic, readonly, nullable) id<ASPControlViewModel> viewModel;
 - (instancetype)init NS_UNAVAILABLE;
 - (instancetype)initWithInstanceIdentity:(CHSControlInstanceIdentity *)identity NS_DESIGNATED_INITIALIZER;
 - (void)activate;
+/// Control Centre calls this for a tap.
+- (void)performControlActionWithCompletion:(void (^_Nullable)(NSError *_Nullable error))completion NS_SWIFT_NAME(performAction(_:));
+- (void)registerObserver:(id<CHUISControlInstanceObserver>)observer NS_SWIFT_NAME(registerObserver(_:));
+- (void)unregisterObserver:(id<CHUISControlInstanceObserver>)observer NS_SWIFT_NAME(unregisterObserver(_:));
 @end
 
 ASP_WEAK_CLASS @interface CHUISControlInstanceButton : CHUISControlInstance

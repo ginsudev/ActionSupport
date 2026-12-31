@@ -1,7 +1,7 @@
 #import <ActionSupport/ActionSupport.h>
 #import <UIKit/UIKit.h>
 
-/// Shows a greeting on the lock screen for two seconds.
+/// Shows a greeting for two seconds.
 @interface ASPExampleObjCHelloAction : NSObject <ASPAction>
 @end
 
@@ -9,8 +9,15 @@
 
 - (void)perform {
     NSLog(@"[ActionSupportExampleObjC] hello");
-    UIWindow *window = [self lockScreenWindow];
-    if (!window) return;
+    UIWindowScene *scene = nil;
+    for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
+        if ([candidate isKindOfClass:UIWindowScene.class]) { scene = (UIWindowScene *)candidate; break; }
+    }
+    if (!scene) return;
+    // Its own window, so it's above both the lock screen and Control Centre.
+    UIWindow *window = [[UIWindow alloc] initWithWindowScene:scene];
+    window.windowLevel = UIWindowLevelAlert;
+    window.userInteractionEnabled = NO;
     UILabel *label = [UILabel new];
     label.text = @"Hello from a tweak";
     label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleTitle2];
@@ -19,20 +26,10 @@
     label.textAlignment = NSTextAlignmentCenter;
     label.frame = CGRectMake(40, CGRectGetMidY(window.bounds), window.bounds.size.width - 80, 60);
     [window addSubview:label];
+    window.hidden = NO;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        [label removeFromSuperview];
+        window.hidden = YES;
     });
-}
-
-- (UIWindow *)lockScreenWindow {
-    UIWindow *found = nil;
-    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-        if (![scene isKindOfClass:UIWindowScene.class]) continue;
-        for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-            if (!window.hidden && [NSStringFromClass(window.class) isEqualToString:@"SBCoverSheetWindow"]) found = window;
-        }
-    }
-    return found;
 }
 
 @end
@@ -58,7 +55,7 @@
 
 @implementation ASPExampleObjCPrivateAction
 
-/// Used on the lock screen instead of the bundle's image, which the picker still needs.
+/// Used on the lock screen and in Control Centre instead of the bundle's image, which the pickers still need.
 - (UIImage *)image {
     return [UIImage systemImageNamed:@"lock.doc.fill"];
 }
