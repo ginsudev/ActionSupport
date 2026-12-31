@@ -6,4 +6,4 @@ Description: Three example lock screen quick actions in Objective-C.
 Maintainer: Ginsu
 Author: Ginsu
 Section: Tweaks
-Depends: com.ginsu.actionsupport (>= 1.0.0)
+Depends: com.ginsu.actionsupport (>= 1.0)
