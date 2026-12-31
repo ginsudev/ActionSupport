@@ -1,9 +1,9 @@
 Package: com.ginsu.actionsupport.example-objc
 Name: ActionSupport Example (Objective-C)
-Version: 0.1.0
+Version: 1.0.0
 Architecture: iphoneos-arm
 Description: Three example lock screen quick actions in Objective-C.
 Maintainer: Ginsu
 Author: Ginsu
 Section: Tweaks
-Depends: com.ginsu.actionsupport (>= 0.1.0)
+Depends: com.ginsu.actionsupport (>= 1.0.0)

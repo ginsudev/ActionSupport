@@ -6,4 +6,4 @@ Description: Actions for the lock screen, Control Centre and the Action Button.
 Maintainer: @@USER@@
 Author: @@USER@@
 Section: Tweaks
-Depends: com.ginsu.actionsupport (>= 0.1.0)
+Depends: com.ginsu.actionsupport (>= 1.0.0)

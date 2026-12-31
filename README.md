@@ -68,7 +68,7 @@ Install ActionSupport and your package, and your action is in all three pickers.
 
 Run `nic.pl` inside the tweak's folder instead. It adds the new project to the tweak's Makefile, so both end up in one package. Two things are left to do by hand:
 
-- Add `com.ginsu.actionsupport (>= 0.1.0)` to `Depends` in the tweak's `control`.
+- Add `com.ginsu.actionsupport (>= 1.0.0)` to `Depends` in the tweak's `control`.
 - Add `SpringBoard PosterBoard Preferences` to `INSTALL_TARGET_PROCESSES` in the tweak's Makefile. New actions show up once those restart.
 
 ## Examples
