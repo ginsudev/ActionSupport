@@ -151,7 +151,7 @@ Having ActionSupport ship one companion app with a control for every provider do
 
 ## 6. For developers
 
-A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/ActionSupport/Actions` on rootless). Its package depends on `com.ginsu.actionsupport`.
+A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/ActionSupport/Actions` on rootless, or inside the `.jbroot-` folder on RootHide). Its package depends on `com.ginsu.actionsupport`.
 
 ### Info.plist
 
@@ -226,8 +226,8 @@ var image: UIImage? { UIImage(systemName: isOn ? "star.fill" : "star") }
 
 In the order I'd check them:
 
-1. **Can PosterBoard read the providers?** It's sandboxed, and its file exceptions cover `/Applications` but not `/Library` or `/var/jb` (checked in the 18.5 and 26.5 simulators). Many jailbreaks allow `/var/jb` for processes they load tweaks into, so it may just work. If not, SpringBoard can read the plists and images and pass them on, or libSandy can grant access. Only `ProviderResolver` would change.
-2. **Do tweaks load into PosterBoard?**
+1. **Can PosterBoard read the providers?** It can on RootHide, on a virtual iPhone running 27.3.1 (**Seen**). Rootful and rootless are still unknown. It's sandboxed, and its file exceptions cover `/Applications` but not `/Library` or `/var/jb` (checked in the 18.5 and 26.5 simulators). Many jailbreaks allow `/var/jb` for processes they load tweaks into, so it may just work. If not, SpringBoard can read the plists and images and pass them on, or libSandy can grant access. Only `ProviderResolver` would change.
+2. **Do tweaks load into PosterBoard?** With ElleKit 1.2-3 on the same virtual iPhone, yes (**Seen**). After the first install there, SpringBoard needed a second restart before the tweak loaded.
 3. **One of our buttons next to a real flashlight or camera.**
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
 5. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.

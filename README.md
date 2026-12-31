@@ -2,7 +2,7 @@
 
 Lets tweaks add their own quick actions to the lock screen, in Apple's own picker. For iOS 18 and later.
 
-**This is a prototype.** It works in iOS 18.5, 26.5 and 27.3 simulators, and hasn't been tried on a device.
+**This is a prototype.** It works in iOS 18.5, 26.5 and 27.3 simulators, and on a RootHide virtual iPhone running 27.3.1. It hasn't been tried on a physical device.
 
 <p>
   <img src="Screenshots/27.3-picker.png" width="240" alt="A tweak's actions in the lock screen control picker">
@@ -21,6 +21,7 @@ You'll need [Theos](https://theos.dev), a recent Xcode, the iOS 26.5 SDK in `$TH
 ```bash
 make package              # Rootful
 make package ROOTLESS=1   # Rootless
+make package ROOTHIDE=1   # RootHide
 ```
 
 Run the same commands in `ExampleSwift` or `ExampleObjC` for an example.
