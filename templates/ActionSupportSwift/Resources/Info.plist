@@ -14,9 +14,9 @@
 	<array>
 		<dict>
 			<key>ASPIdentifier</key>
-			<string>@@PACKAGENAME@@.buzz</string>
+			<string>@@PACKAGENAME@@.@@ACTIONID@@</string>
 			<key>ASPTitle</key>
-			<string>Buzz</string>
+			<string>@@ACTIONNAME@@</string>
 			<key>ASPImageName</key>
 			<string>Icon</string>
 			<key>ASPClass</key>

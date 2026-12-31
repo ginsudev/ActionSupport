@@ -22,7 +22,7 @@ BUNDLE_NAME = @@PROJECTNAME@@
 
 @@PROJECTNAME@@_FILES = $(wildcard Sources/*.m)
 @@PROJECTNAME@@_CFLAGS = -fobjc-arc
-@@PROJECTNAME@@_FRAMEWORKS = UIKit AudioToolbox
+@@PROJECTNAME@@_FRAMEWORKS = UIKit
 @@PROJECTNAME@@_INSTALL_PATH = /Library/ActionSupport/Actions
 
 include $(THEOS_MAKE_PATH)/bundle.mk

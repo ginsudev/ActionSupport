@@ -26,31 +26,30 @@ Then make a project in your own folder, and choose `iphone/ActionSupportSwift` o
 $THEOS/bin/nic.pl
 ```
 
-You get a bundle with one working action, which makes the phone vibrate. It's listed in `Resources/Info.plist`:
+It asks for the action's name, and lists it in `Resources/Info.plist`. For a project called My Tweak and an action called My Action:
 
 ```xml
 <dict>
 	<key>ASPIdentifier</key>
-	<string>com.example.myactions.buzz</string>
+	<string>com.example.mytweak.myaction</string>
 	<key>ASPTitle</key>
-	<string>Buzz</string>
+	<string>My Action</string>
 	<key>ASPImageName</key>
 	<string>Icon</string>
 	<key>ASPClass</key>
-	<string>MyActionsAction</string>
+	<string>MyTweakAction</string>
 </dict>
 ```
 
-And its class is in `Sources`:
+Its class is in `Sources`. Put your code in `perform`:
 
 ```swift
 import ActionSupportAPI
-import AudioToolbox
 
-@objc(MyActionsAction)
-final class MyActionsAction: NSObject, ASPAction {
+@objc(MyTweakAction)
+final class MyTweakAction: NSObject, ASPAction {
     func perform() {
-        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        // Runs when the user presses the button.
     }
 }
 ```
@@ -63,7 +62,7 @@ make package ROOTLESS=1   # Rootless
 make package ROOTHIDE=1   # RootHide
 ```
 
-Install ActionSupport and your package, and Buzz is in all three pickers.
+Install ActionSupport and your package, and your action is in all three pickers. Replace the icon in `Resources` with [your own](docs/Icons.md).
 
 ### Adding to an existing tweak
 
