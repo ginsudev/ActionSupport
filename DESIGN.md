@@ -1,6 +1,6 @@
 # ActionSupport design
 
-ActionSupport lets any tweak add its own actions to the iOS lock screen and Control Centre, listed in Apple's own pickers next to Flashlight and Camera. It's for iOS 18 and later. This document covers how iOS does it, the chosen design, and what has and hasn't been proven.
+ActionSupport lets any tweak add its own actions to the iOS lock screen, Control Centre and the Action Button, listed in Apple's own pickers next to Flashlight and Camera. It's for iOS 18 and later. This document covers how iOS does it, the chosen design, and what has and hasn't been proven.
 
 **Decided:** add entries for bundles found on disk, as CCSupport does, not real WidgetKit extensions. The prototype in this folder does this and works on iOS 18.5, 26.5 and 27.3 simulators. It also runs on a RootHide virtual iPhone with 27.3.1, but hasn't been tried on a physical device.
 
@@ -43,6 +43,22 @@ In Control Centre:
 | `ASPRequiresUnlock`, locked: iOS asks for the passcode first, then it runs | Yes | Yes | Yes |
 | Passcode screen left without unlocking: it doesn't run | Yes | Yes | Yes |
 
+On the Action Button, with a simulated press:
+
+| Check | 18.5 | 26.5 | 27.3 |
+|---|---|---|---|
+| Sections, names and icons in the picker in Settings | Yes | Yes | Yes |
+| A button and a toggle run | Yes | Yes | Yes |
+| The Dynamic Island shows the icon, and On or Off | Yes | Yes | Yes |
+| Still chosen after restarting SpringBoard | Yes | Yes | Yes |
+| `ASPRequiresUnlock`, locked: iOS asks for the passcode first, then it runs | Yes | Yes | Yes |
+| Passcode screen left without unlocking: it doesn't run | Yes | Yes | Yes |
+| ActionSupport removed: a press does nothing, no crash | Yes | Yes | Yes |
+| Put back: it works again | Yes | Yes | Yes |
+| Apple's Silent Mode and Dark Mode still work | Yes, see below | Yes, see below | Yes, see below |
+
+Once on each version, a press of Apple's Dark Mode changed the setting but not the screen until SpringBoard restarted. It followed a restart with the Private Note alert still open. Repeating the steps twice on 18.5 didn't bring it back, so the cause is **Unknown**.
+
 "Removed" means restarting without loading ActionSupport, or with an empty provider folder. No package was uninstalled.
 
 Most of this was with the Swift example. The Objective-C one was tried on 18.5 only: all three of its actions ran, listed next to the Swift ones and with one on each side of the lock screen.
@@ -51,7 +67,7 @@ Two things were forced, because the simulator has no torch or camera: iOS was to
 
 Simulators have no passcode either, so the driver pretends one is set. The passcode screen and the unlocking are iOS's own, but the check of the passcode isn't. On 26.5 and 27.3, the key was turned on for an existing example action.
 
-The rootful, rootless and RootHide packages all build, for arm64 and arm64e. Only the RootHide one has been installed, before Control Centre was added.
+The rootful, rootless and RootHide packages all build, for arm64 and arm64e. Only the RootHide one has been installed, before the Action Button was added.
 
 Pictures are in [Screenshots](Screenshots).
 
@@ -89,7 +105,7 @@ Each control on screen is a `CHUISControlInstance`, and all of them are made by 
 
 That's a class method, so the hook's type is `NSObject.Type.self`, which needs Shook from 31 December 2026 or later. An older one compiles it but hooks nothing.
 
-The same hooks load in PosterBoard for the lock screen's picker and in SpringBoard for Control Centre's.
+The same hooks load in PosterBoard for the lock screen's picker, in SpringBoard for Control Centre's and in Settings for the Action Button's.
 
 ## 3. How the choice is saved
 
@@ -157,18 +173,32 @@ An action can be on the lock screen and in Control Centre at once. Both use the 
 
 **The exception:** Control Centre keeps its layout in `ControlsIconState.plist`, and iOS deletes entries it can't find (**Seen**). So if SpringBoard starts without ActionSupport, as in safe mode, the controls have to be added again. The lock screen doesn't have this problem.
 
-## 6. Bundles on disk or real control extensions
+## 6. The Action Button
+
+Its picker is in the Settings app, which opens the same gallery itself, so the hooks from section 2 load there too. They're also enough to save the choice: Settings writes the control's identity to SpringBoard's preferences (`configuredActionArchive`).
+
+The rest runs in SpringBoard:
+
+1. `SBControlSystemAction` makes the control with the same factory, so it gets one of our instances.
+2. Before each press, `SBSystemActionControl` checks that the app the control belongs to is installed, and refuses if it isn't (**Seen**). Ours doesn't exist, so ActionSupport hooks `-[SBSystemAction hostBundleRequiresValidation]` to skip that check for its actions.
+3. A press and hold calls `performControlActionWithCompletion:`, as a tap in Control Centre does. `ASPRequiresUnlock` works as it does there.
+
+The Dynamic Island shows our icon, and On or Off for a toggle. It stays black while a toggle is on, unlike Control Centre's button, so the icon stays white there.
+
+If ActionSupport is missing, step 2 refuses the press and the choice stays saved (**Seen** on all three versions). A missing provider should be the same (**Read**).
+
+## 7. Bundles on disk or real control extensions
 
 | | Bundles on disk (chosen) | WidgetKit control extensions |
 |---|---|---|
 | Developer ships | A bundle with an Info.plist and one class | An app containing a control extension, App Intents and signing entitlements |
 | Runs in | SpringBoard, so it can do anything a tweak can | A sandboxed extension. It has to message SpringBoard to do tweak things |
 | Appears on the home screen | No | The app does, unless it's hidden |
-| Depends on private API | Yes: 5 hooked methods in 4 classes | Almost none |
-| After an iOS update | May break. All 5 have the same types in 18.0, 18.5, 26.5 and 27.3 | Should keep working |
+| Depends on private API | Yes: 6 hooked methods in 5 classes | Almost none |
+| After an iOS update | May break. All 6 have the same types in 18.0, 18.5, 26.5 and 27.3 | Should keep working |
 | Slow or faulty code | Can hang or crash SpringBoard | Can't |
 | Also in Control Centre | Yes | Yes |
-| Also on the Action Button | No | Yes |
+| Also on the Action Button | Yes | Yes |
 | Uninstalling | iOS removes the button | iOS removes the button |
 | Proven | In simulators and on a virtual iPhone | Not tried. Whether `chronod` accepts an extension installed by a jailbreak is **Unknown** |
 
@@ -176,7 +206,7 @@ Real extensions are sturdier, but they move the hard part to every developer, an
 
 Having ActionSupport ship one companion app with a control for every provider doesn't work well either. An extension's controls are fixed when it's built, so all providers would share one configurable control instead of having their own entries.
 
-## 7. For developers
+## 8. For developers
 
 A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/ActionSupport/Actions` on rootless, or inside the `.jbroot-` folder on RootHide). Its package depends on `com.ginsu.actionsupport`.
 
@@ -222,15 +252,15 @@ final class MuteAction: NSObject, ASPAction {
 
 Optional extras are `image` (see below), and `touchBegan` and `touchEnded`, which only the lock screen calls. If the state or image changes by itself, post `ASPActionDidChangeNotification` with the action's identifier.
 
-The lock screen runs actions on a press and hold, never a tap, and Control Centre on a tap. So the protocol has one `perform` and not separate tap and hold methods.
+The lock screen and the Action Button run actions on a press and hold, never a tap, and Control Centre on a tap. So the protocol has one `perform` and not separate tap and hold methods.
 
-There's one instance of each class. It's created the first time the lock screen or Control Centre needs it, and stays until SpringBoard restarts. [ExampleSwift](ExampleSwift) and [ExampleObjC](ExampleObjC) are the same complete provider in each language, with a button, a toggle and an action that needs unlocking.
+There's one instance of each class. It's created the first time the lock screen, Control Centre or the Action Button needs it, and stays until SpringBoard restarts. [ExampleSwift](ExampleSwift) and [ExampleObjC](ExampleObjC) are the same complete provider in each language, with a button, a toggle and an action that needs unlocking.
 
 ### Images
 
 There are two ways to give an action an icon, and it can use both:
 
-| | Pickers and editor | Lock screen and Control Centre |
+| | Pickers and editor | Lock screen, Control Centre and Action Button |
 |---|---|---|
 | `ASPImageName` in Info.plist | Yes | Yes |
 | `image` in the class | No, provider code never loads there | Yes, and it's used first |
@@ -247,7 +277,7 @@ var image: UIImage? { UIImage(systemName: isOn ? "star.fill" : "star") }
 ### What providers should know
 
 - The code runs in SpringBoard, on the main thread, and also **while the device is locked**. Set `ASPRequiresUnlock` for anything that shows private information or changes something a stranger shouldn't. Only `perform` waits for it: `touchBegan`, `touchEnded`, `image` and `isOn` are still used while locked.
-- Installing or removing a provider needs SpringBoard and PosterBoard to restart. The Makefile's `INSTALL_TARGET_PROCESSES` does both.
+- Installing or removing a provider needs SpringBoard, PosterBoard and Settings to restart. The Makefile's `INSTALL_TARGET_PROCESSES` does all three.
 
 ## Needs a real device
 
@@ -257,21 +287,21 @@ In the order I'd check them:
 2. **Do tweaks load into PosterBoard?** With ElleKit 1.2-3 on the same virtual iPhone, yes (**Seen**). After the first install there, SpringBoard needed a second restart before the tweak loaded.
 3. **One of our buttons next to a real flashlight or camera.**
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
-5. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.
+5. **The Action Button.** Whether Settings can read the providers, which is the same question as the first, and a real press.
+6. **With a real passcode and Face ID**, especially `ASPRequiresUnlock`. Then Always-On, and haptics.
 
-Also not tried: iOS 18.0 (all 5 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
+Also not tried: iOS 18.0 (all 6 methods are in its class list), iPad, searching in the picker, and a provider that crashes or won't load.
 
 ## Still to decide
 
 1. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
-2. **The Action Button.** It isn't supported, and I haven't looked into what it would take.
-3. **Where an action appears.** Every action is offered for both the lock screen and Control Centre. A key could limit that.
+2. **Where an action appears.** Every action is offered for the lock screen, Control Centre and the Action Button. A key could limit that.
 
 ## What's in this folder
 
 | Folder | Contents |
 |---|---|
-| `ActionSupport` | The tweak, for SpringBoard and PosterBoard |
+| `ActionSupport` | The tweak, for SpringBoard, PosterBoard and Settings |
 | `Headers` | The protocol developers use |
 | `ExampleSwift`, `ExampleObjC` | The same example provider in each language, each with its own package |
 | `Simulator` | Builds and runs it all in a simulator, without a jailbreak |

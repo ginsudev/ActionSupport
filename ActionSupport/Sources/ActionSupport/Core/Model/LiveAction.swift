@@ -6,8 +6,7 @@
 import ActionSupportAPI
 import UIKit
 
-/// A provider's action as shown in one place in SpringBoard. The same action can be on the lock screen and in Control Centre,
-/// so running it posts the same notification that providers do, and each place updates itself.
+/// A provider's action as shown in one place in SpringBoard. The same action can be in several places, so running it posts the same notification that providers do, and each place updates itself.
 final class LiveAction {
     let info: ActionDescription
     /// Called after `isOn` or `image` may have changed.

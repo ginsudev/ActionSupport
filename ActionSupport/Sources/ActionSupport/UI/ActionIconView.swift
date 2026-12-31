@@ -6,7 +6,8 @@
 import ActionSupportC
 import UIKit
 
-/// An action's icon, in the pickers, the wallpaper editor, the lock screen and Control Centre. iOS sets the font to size it.
+/// An action's icon, in the pickers, the wallpaper editor, the lock screen, Control Centre and the Action Button's
+/// preview. iOS sets the font to size it.
 @objc(ASPActionIconView)
 final class ActionIconView: CHUISControlIconView {
     /// How big other images are next to the font, to match SF Symbols.
@@ -18,16 +19,15 @@ final class ActionIconView: CHUISControlIconView {
         super.init(frame: .zero)
         imageView.contentMode = .scaleAspectFit
         addSubview(imageView)
-        show(image, isOn: false)
+        show(image, isDark: false)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    /// The button turns white while it's on, so the icon turns dark.
-    func show(_ image: UIImage?, isOn: Bool) {
+    func show(_ image: UIImage?, isDark: Bool) {
         imageView.image = image
-        imageView.tintColor = isOn ? .darkText : .white
+        imageView.tintColor = isDark ? .darkText : .white
         setNeedsLayout()
     }
 

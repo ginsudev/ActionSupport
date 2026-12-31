@@ -3,7 +3,7 @@ export TARGET = iphone:clang:26.5:18.0
 
 ROOTLESS ?= 0
 ROOTHIDE ?= 0
-INSTALL_TARGET_PROCESSES = SpringBoard PosterBoard
+INSTALL_TARGET_PROCESSES = SpringBoard PosterBoard Preferences
 export PACKAGE_VERSION = 0.1.0
 
 ifeq ($(ROOTLESS),1)

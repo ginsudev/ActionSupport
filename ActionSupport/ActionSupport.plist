@@ -3,6 +3,7 @@
 		Bundles = (
 			"com.apple.springboard",
 			"com.apple.PosterBoard",
+			"com.apple.Preferences",
 		);
 	};
 }

@@ -7,7 +7,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// SpringBoard and PosterBoard each have some of these classes. Linking to them normally would load the other's frameworks.
+/// SpringBoard, PosterBoard and Settings each have some of these classes. Linking to them normally would load the others' frameworks.
 #define ASP_WEAK_CLASS __attribute__((weak_import))
 
 #pragma mark - Identities (ChronoServices)
@@ -74,7 +74,7 @@ ASP_WEAK_CLASS @interface CHUISControlToggleViewModel : NSObject <ASPControlView
 @end
 
 typedef NS_ENUM(NSUInteger, CHSControlContentType) {
-    /// On the lock screen and in Control Centre. The wallpaper editor asks for this too, but only uses the icon.
+    /// On the lock screen, in Control Centre and on the Action Button. The wallpaper editor asks for this too, but only uses the icon.
     CHSControlContentTypeLive = 0,
     /// In a picker.
     CHSControlContentTypePreview = 1,
@@ -84,6 +84,8 @@ typedef NS_ENUM(NSUInteger, CHSControlContentType) {
 ASP_WEAK_CLASS @interface CHSControlInstanceIdentity : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
 @property (nonatomic, readonly) CHSControlContentType contentType;
+/// Where the control is shown.
+@property (nonatomic, readonly, nullable) NSString *hostIdentifier;
 - (instancetype)initWithControl:(CHSControlIdentity *)control
                     contentType:(CHSControlContentType)type
                  hostIdentifier:(NSString *)host
@@ -98,7 +100,7 @@ ASP_WEAK_CLASS @interface CHSControlInstanceIdentity : NSObject
 - (void)controlInstanceViewModelDidChange:(CHUISControlInstance *)instance;
 @end
 
-/// A control. The pickers, the wallpaper editor, the lock screen and Control Centre all draw one of these.
+/// A control. The pickers, the wallpaper editor, the lock screen, Control Centre and the Action Button all draw one of these.
 ASP_WEAK_CLASS @interface CHUISControlInstance : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
 @property (nonatomic, readonly, nullable) CHUISControlIconView *iconView;
@@ -107,7 +109,7 @@ ASP_WEAK_CLASS @interface CHUISControlInstance : NSObject
 - (instancetype)init NS_UNAVAILABLE;
 - (instancetype)initWithInstanceIdentity:(CHSControlInstanceIdentity *)identity NS_DESIGNATED_INITIALIZER;
 - (void)activate;
-/// Control Centre calls this for a tap.
+/// Control Centre calls this for a tap, and the Action Button for a press and hold.
 - (void)performControlActionWithCompletion:(void (^_Nullable)(NSError *_Nullable error))completion NS_SWIFT_NAME(performAction(_:));
 - (void)registerObserver:(id<CHUISControlInstanceObserver>)observer NS_SWIFT_NAME(registerObserver(_:));
 - (void)unregisterObserver:(id<CHUISControlInstanceObserver>)observer NS_SWIFT_NAME(unregisterObserver(_:));
@@ -183,6 +185,14 @@ ASP_WEAK_CLASS @interface CSSystemQuickAction : CSQuickAction
 
 /// Shows no button.
 ASP_WEAK_CLASS @interface CSEmptyQuickAction : CSQuickAction
+@end
+
+#pragma mark - The Action Button (SpringBoard)
+
+/// What a press of the Action Button runs.
+ASP_WEAK_CLASS @interface SBSystemAction : NSObject
+/// Nil if it isn't a control.
+@property (nonatomic, readonly, nullable) CHSControlIdentity *controlIdentity;
 @end
 
 #pragma mark - Unlocking (SpringBoard, SpringBoardServices)

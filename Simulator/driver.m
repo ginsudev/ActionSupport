@@ -110,6 +110,19 @@ static void fire(BOOL trailing) {
     LOG(@"FIRED %@ through %@", get(button, "action"), owner.class);
 }
 
+/// Presses the Action Button for a second, through the methods SpringBoard calls for a real one. Its name changed in iOS 26.
+static void press(void) {
+    id app = UIApplication.sharedApplication, button = get(app, "actionHardwareButton") ?: get(app, "ringerHardwareButton");
+    double delay = 0;
+    for (NSString *name in @[@"performActionsForButtonDown:", @"performActionsForButtonLongPress:", @"performActionsForButtonUp:"]) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            ((void (*)(id, SEL, id))objc_msgSend)(button, NSSelectorFromString(name), nil);
+            LOG(@"PRESS %@ on %@", name, button);
+        });
+        delay += 0.5;
+    }
+}
+
 __attribute__((constructor)) static void start(void) {
     const char *path = getenv("AS_LOG");
     BOOL springBoard = !strcmp(getprogname(), "SpringBoard");
@@ -142,6 +155,7 @@ __attribute__((constructor)) static void start(void) {
         if ([command hasPrefix:@"state"]) state();
         if ([command hasPrefix:@"fire leading"]) fire(NO);
         if ([command hasPrefix:@"fire trailing"]) fire(YES);
+        if ([command hasPrefix:@"press"]) press();
         if ([command hasPrefix:@"changed "]) [NSNotificationCenter.defaultCenter postNotificationName:@"com.ginsu.actionsupport.action-did-change" object:[command substringFromIndex:8]];
         if ([command hasPrefix:@"recognise"]) { locked = NO; lockStateChanged(); }
     });
