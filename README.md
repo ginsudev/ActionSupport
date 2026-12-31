@@ -7,7 +7,7 @@ Lets tweaks add their own quick actions to the lock screen, in Apple's own picke
 <p>
   <img src="Screenshots/27.3-picker.png" width="240" alt="A tweak's actions in the lock screen control picker">
   <img src="Screenshots/27.3-toggle-on.png" width="240" alt="A tweak's toggle switched on, on the lock screen">
-  <img src="Screenshots/26.5-pressed.png" width="240" alt="A tweak's action running from the lock screen">
+  <img src="Screenshots/18.5-unlock-then-run.png" width="240" alt="A tweak's action running from the lock screen">
 </p>
 
 ## Adding an action

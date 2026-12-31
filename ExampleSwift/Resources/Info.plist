@@ -17,8 +17,8 @@
 			<string>com.ginsu.actionsupport.example-swift.hello</string>
 			<key>ASPTitle</key>
 			<string>Say Hello</string>
-			<key>ASPSymbolName</key>
-			<string>hand.wave.fill</string>
+			<key>ASPImageName</key>
+			<string>Hello</string>
 			<key>ASPClass</key>
 			<string>ASPExampleSwiftHelloAction</string>
 		</dict>
@@ -27,10 +27,10 @@
 			<string>com.ginsu.actionsupport.example-swift.star</string>
 			<key>ASPTitle</key>
 			<string>Star</string>
-			<key>ASPSymbolName</key>
-			<string>star</string>
-			<key>ASPSelectedSymbolName</key>
-			<string>star.fill</string>
+			<key>ASPImageName</key>
+			<string>Star</string>
+			<key>ASPSelectedImageName</key>
+			<string>StarFilled</string>
 			<key>ASPToggle</key>
 			<true/>
 			<key>ASPClass</key>
@@ -41,8 +41,8 @@
 			<string>com.ginsu.actionsupport.example-swift.private</string>
 			<key>ASPTitle</key>
 			<string>Private Note</string>
-			<key>ASPSymbolName</key>
-			<string>lock.doc.fill</string>
+			<key>ASPImageName</key>
+			<string>Note</string>
 			<key>ASPRequiresUnlock</key>
 			<true/>
 			<key>ASPClass</key>

@@ -38,6 +38,9 @@ final class StarAction: NSObject, ASPAction {
 final class PrivateAction: NSObject, ASPAction {
     private var window: UIWindow?
 
+    /// Used on the lock screen instead of the bundle's image, which the picker still needs.
+    var image: UIImage? { UIImage(systemName: "lock.doc.fill") }
+
     func perform() {
         NSLog("[ActionSupportExampleSwift] private note")
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }

@@ -6,17 +6,17 @@
 import ActionSupportC
 
 // A provider's action in the picker and the editor. iOS would ask the control's extension for its title and icon in
-// `activate`. Ours doesn't exist, so these fill them in instead. Only the picker has a view model. The editor just takes
-// the icon.
+// `activate`. Ours doesn't exist, so these fill them in instead. Only the picker has a view model. The editor and the lock
+// screen just take the icon.
 
 @objc(ASPProvidedButtonInstance)
 final class ProvidedButtonInstance: CHUISControlInstanceButton {
     private let action: ActionDescription
-    private let icon: ActionIconView
+    let icon: ActionIconView
 
     init(action: ActionDescription, identity: CHSControlInstanceIdentity) {
         self.action = action
-        self.icon = ActionIconView(symbolName: action.symbolName)
+        self.icon = ActionIconView(image: ActionImageResolver.resolve(action))
         super.init(instanceIdentity: identity)
     }
 
@@ -31,11 +31,11 @@ final class ProvidedButtonInstance: CHUISControlInstanceButton {
 @objc(ASPProvidedToggleInstance)
 final class ProvidedToggleInstance: CHUISControlInstanceToggle {
     private let action: ActionDescription
-    private let icon: ActionIconView
+    let icon: ActionIconView
 
     init(action: ActionDescription, identity: CHSControlInstanceIdentity) {
         self.action = action
-        self.icon = ActionIconView(symbolName: action.symbolName)
+        self.icon = ActionIconView(image: ActionImageResolver.resolve(action))
         super.init(instanceIdentity: identity)
     }
 

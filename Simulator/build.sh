@@ -20,7 +20,7 @@ $swift -emit-library -module-name ActionSupport -I"$out/mods" -Iinclude/CydiaSub
   -load-plugin-executable "$macros#ShookMacros" $(find "$sources/ActionSupport" -name '*.swift') "$out"/{stubs,loader,libroot}.o \
   -o "$out/ActionSupport.dylib" -Xlinker -undefined -Xlinker dynamic_lookup &
 actions=$out/root/Library/ActionSupport/Actions; rm -rf "$actions"
-for name in ExampleSwift ExampleObjC; do mkdir -p "$actions/ActionSupport$name.bundle"; cp "$root/$name/Resources/Info.plist" "$actions/ActionSupport$name.bundle/"; done
+for name in ExampleSwift ExampleObjC; do mkdir -p "$actions/ActionSupport$name.bundle"; cp "$root/$name"/Resources/* "$actions/ActionSupport$name.bundle/"; done
 $swift -emit-library -module-name ActionSupportExampleSwift -I"$root/Headers/ActionSupport" "$root"/ExampleSwift/Sources/*.swift -o "$actions/ActionSupportExampleSwift.bundle/ActionSupportExampleSwift" &
 $clang -dynamiclib -I"$root/Headers" "$root"/ExampleObjC/Sources/*.m -o "$actions/ActionSupportExampleObjC.bundle/ActionSupportExampleObjC" &
 finish

@@ -85,10 +85,12 @@ static void state(void) {
     for (UIView *button in buttons) {
         id action = get(button, "action");
         CGRect frame = [button convertRect:button.bounds toView:nil];
-        LOG(@"BUTTON %@ x=%.0f y=%.0f hidden=%d selected=%d symbol=%@", action, frame.origin.x, frame.origin.y, button.hidden, ((UIControl *)button).selected, get(action, "symbolName"));
+        LOG(@"BUTTON %@ x=%.0f y=%.0f hidden=%d selected=%d", action, frame.origin.x, frame.origin.y, button.hidden, ((UIControl *)button).selected);
         UIView *glyph = get(button, "glyphView");
         CGRect visible = [glyph convertRect:glyph.bounds toView:nil];
         LOG(@"GLYPH %@ bounds=%.1fx%.1f on screen=%.1fx%.1f transform=%@", glyph.class, glyph.bounds.size.width, glyph.bounds.size.height, visible.size.width, visible.size.height, NSStringFromCGAffineTransform(glyph.transform));
+        for (UIView *icon in glyph.subviews) for (UIImageView *image in icon.subviews)
+            if ([image isKindOfClass:UIImageView.class]) LOG(@"  IMAGE %@ frame=%@ font=%@ tint=%@", image.image, NSStringFromCGRect(image.frame), [get(icon, "font") valueForKey:@"pointSize"], image.tintColor);
         for (UIView *sub in glyph.subviews) LOG(@"  %@ frame=%@ transform=%@", sub.class, NSStringFromCGRect(sub.frame), NSStringFromCGAffineTransform(sub.transform));
     }
     LOG(@"STATE done, %lu buttons, lock screen showing=%d, passcode locked=%d", (unsigned long)buttons.count,

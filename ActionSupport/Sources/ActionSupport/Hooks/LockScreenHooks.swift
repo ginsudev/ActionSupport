@@ -16,11 +16,11 @@ final class LockScreenHooks {
 
         @Hook("_quickActionForConfiguration:")
         func quickAction(_ configuration: AnyObject?) -> AnyObject? {
-            guard let control = configuration as? CSQuickActionSystemControl,
-                  let info = ActionResolver.resolve(control.controlIdentity),
-                  let action = ActionInstanceResolver.resolve(info)
+            guard let control = (configuration as? CSQuickActionSystemControl)?.controlIdentity,
+                  let info = ActionResolver.resolve(control)
             else { return orig.quickAction(configuration) }
-            return ProvidedQuickAction(info: info, action: action)
+            guard let action = ActionInstanceResolver.resolve(info) else { return CSEmptyQuickAction() }
+            return ProvidedQuickAction(info: info, action: action, control: control)
         }
     }
 }

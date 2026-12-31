@@ -16,9 +16,11 @@ public final class ActionSupportTweak: NSObject {
         switch Bundle.main.bundleIdentifier {
         case "com.apple.springboard":
             LockScreenHooks.activate()
+            ControlDescriptorHooks.activate()
         case "com.apple.PosterBoard":
             PickerHooks.activate()
             ControlInstanceHooks.activate()
+            ControlDescriptorHooks.activate()
         default:
             break
         }

@@ -58,6 +58,11 @@
 
 @implementation ASPExampleObjCPrivateAction
 
+/// Used on the lock screen instead of the bundle's image, which the picker still needs.
+- (UIImage *)image {
+    return [UIImage systemImageNamed:@"lock.doc.fill"];
+}
+
 - (void)perform {
     NSLog(@"[ActionSupportExampleObjC] private note");
     UIWindowScene *scene = nil;

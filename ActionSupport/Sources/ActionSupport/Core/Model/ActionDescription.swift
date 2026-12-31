@@ -9,8 +9,8 @@ import Foundation
 struct ActionDescription {
     let identifier: String
     let title: String
-    let symbolName: String
-    let selectedSymbolName: String?
+    let imageName: String?
+    let selectedImageName: String?
     let isToggle: Bool
     let requiresUnlock: Bool
     let className: String
@@ -24,8 +24,8 @@ struct ActionDescription {
         else { return nil }
         self.identifier = identifier
         self.title = bundle.localizedString(forKey: title, value: title, table: nil)
-        self.symbolName = info["ASPSymbolName"] as? String ?? "puzzlepiece.extension.fill"
-        self.selectedSymbolName = info["ASPSelectedSymbolName"] as? String
+        self.imageName = info["ASPImageName"] as? String
+        self.selectedImageName = info["ASPSelectedImageName"] as? String
         self.isToggle = info["ASPToggle"] as? Bool ?? false
         self.requiresUnlock = info["ASPRequiresUnlock"] as? Bool ?? false
         self.className = className

@@ -67,6 +67,10 @@ ASP_WEAK_CLASS @interface CHUISControlIconView : UIView
 /// Which control to draw, and how much of it.
 ASP_WEAK_CLASS @interface CHSControlInstanceIdentity : NSObject
 @property (nonatomic, readonly, nullable) CHSControlIdentity *control;
+- (instancetype)initWithControl:(CHSControlIdentity *)control
+                    contentType:(NSUInteger)type
+                 hostIdentifier:(NSString *)host
+        configurationIdentifier:(NSString *)configuration;
 @end
 
 /// A live control. The picker, the wallpaper editor and the lock screen all draw one of these.
@@ -122,22 +126,34 @@ ASP_WEAK_CLASS @interface CSQuickActionSystemControl : CSQuickActionControl
 @protocol CSQuickActionDelegate <NSObject>
 @optional
 - (void)isSelectedDidChangeForAction:(CSQuickAction *)action;
-- (void)setGlyphViewForAction:(CSQuickAction *)action;
 @end
 
 /// What a quick action button shows and does.
 ASP_WEAK_CLASS @interface CSQuickAction : NSObject
 @property (nonatomic, weak, nullable) id<CSQuickActionDelegate> delegate;
-@property (nonatomic, readonly, nullable) NSString *symbolName;
-@property (nonatomic, readonly, nullable) NSString *selectedSymbolName;
 @property (nonatomic, readonly, nullable) NSString *actionIdentifier;
 @property (nonatomic, readonly, nullable) NSString *statisticsIdentifier;
 @property (nonatomic, readonly, nullable) NSString *accessibilityIdentifier;
 @property (nonatomic, readonly) BOOL supportsSelection;
+@property (nonatomic, readonly) BOOL allowsInteraction;
+/// 0 is normal, 1 and 2 are dimmed.
+@property (nonatomic, readonly) NSInteger appearance;
 @property (nonatomic, getter=isSelected) BOOL selected;
 - (void)touchBegan;
 - (void)touchEnded;
 - (void)fireAction NS_SWIFT_NAME(fireAction());
+@end
+
+/// A control from an extension. Its button shows the control instance's icon view.
+ASP_WEAK_CLASS @interface CSSystemQuickAction : CSQuickAction
+- (instancetype)init NS_UNAVAILABLE;
+- (instancetype)initWithQuickActionControlIdentity:(CHSControlIdentity *)identity
+                                          instance:(CHUISControlInstance *)instance
+                                          delegate:(nullable id)delegate NS_DESIGNATED_INITIALIZER;
+@end
+
+/// Shows no button.
+ASP_WEAK_CLASS @interface CSEmptyQuickAction : CSQuickAction
 @end
 
 #pragma mark - Unlocking (SpringBoard, SpringBoardServices)

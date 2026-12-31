@@ -75,7 +75,7 @@ Step 4 is where ActionSupport adds its sections. That's enough to list them, but
 
 Each control on screen is a `CHUISControlInstance`, and all of them are made by `+[CHUISControlInstanceFactory instanceOfType:instanceIdentity:]` (**Read** on 26.5). ActionSupport hooks that and returns its own subclass for its actions. Apple's version asks the control's extension for a name and icon in `activate`. Ours fills them in there instead.
 
-That's a class method, so the hook's type is `NSObject.Type.self`, which needs Shook from 31 December 2026 or later. An older one compiles it but hooks nothing. This was tried on 18.5, and on 26.5 before it used Shook. The 27.3 results above are from an earlier version, which hooked the controls themselves.
+That's a class method, so the hook's type is `NSObject.Type.self`, which needs Shook from 31 December 2026 or later. An older one compiles it but hooks nothing.
 
 ActionSupport asks for the section regardless of who opened the gallery. The hooks only load in PosterBoard, so Control Centre isn't affected.
 
@@ -109,10 +109,17 @@ This is why the app identifier isn't a real one. If ActionSupport or a provider 
 This part runs in SpringBoard.
 
 1. `-[CSQuickActionsViewController _quickActionForConfiguration:]` turns each saved choice into a `CSQuickAction`.
-2. `_validActionForAction:` hides ones whose app is missing. It only checks Apple's own classes.
+2. `_validActionForAction:` hides controls whose app is missing.
 3. `CSQuickActionsView` draws the buttons, and calls `fireAction` after a press and hold.
 
-ActionSupport hooks step 1. If the identity is one of ours and its provider is installed, it returns its own `CSQuickAction` subclass, which calls the developer's class. Otherwise it leaves everything to iOS. The highlight for toggles, the press animation and the layout are all Apple's.
+ActionSupport hooks step 1. If the identity is one of ours and its provider is installed, it returns its own `CSSystemQuickAction` subclass, which calls the developer's class. Otherwise it leaves everything to iOS. The highlight for toggles, the press animation and the layout are all Apple's.
+
+`CSSystemQuickAction` is Apple's class for controls. Its button shows the control instance's `iconView`, which can be any view, so ours shows the same icon view as the picker and editor. A plain `CSQuickAction` can only name an SF Symbol.
+
+Being treated as a real control has two effects:
+
+- Step 2 checks that the control exists, so the `controlDescriptorForControl:` hook from section 2 loads in SpringBoard too.
+- SpringBoard tells `chronod` about it. `chronod` logs that it can't find the extension, and stops (**Seen** on all three versions).
 
 ### Asking for the passcode
 
@@ -155,8 +162,8 @@ A provider is a bundle in `/Library/ActionSupport/Actions` (`/var/jb/Library/Act
 | `ASPIdentifier` | Yes | Saved with the user's choice, so never change it |
 | `ASPTitle` | Yes | Name in the picker. Looked up in the bundle's `Localizable.strings` |
 | `ASPClass` | Yes | Objective-C name of the class |
-| `ASPSymbolName` | No | SF Symbol. A puzzle piece if missing |
-| `ASPSelectedSymbolName` | No | SF Symbol while a toggle is on |
+| `ASPImageName` | No | Image in the bundle, without the extension: `Star` for `Star@2x.png` and `Star@3x.png`. A puzzle piece if missing |
+| `ASPSelectedImageName` | No | Image while a toggle is on. The same as `ASPImageName` if missing |
 | `ASPToggle` | No | The action has an on and off state |
 | `ASPRequiresUnlock` | No | While the device is locked, ask for Face ID or the passcode before running. Off by default |
 
@@ -186,22 +193,40 @@ final class MuteAction: NSObject, ASPAction {
 @end
 ```
 
-Optional extras are `symbolName`, to change the icon as things happen, and `touchBegan` and `touchEnded`. If the state changes by itself, post `ASPActionDidChangeNotification` with the action's identifier.
+Optional extras are `image` (see below), and `touchBegan` and `touchEnded`. If the state or image changes by itself, post `ASPActionDidChangeNotification` with the action's identifier.
 
 iOS runs quick actions on a press and hold, never a tap, so the protocol has one `perform` and not separate tap and hold methods.
 
 There's one instance of each class. It's created the first time a lock screen needs it, and stays until SpringBoard restarts. [ExampleSwift](ExampleSwift) and [ExampleObjC](ExampleObjC) are the same complete provider in each language, with a button, a toggle and an action that needs unlocking.
 
+### Images
+
+There are two ways to give an action an icon, and it can use both:
+
+| | Picker and editor | Lock screen |
+|---|---|---|
+| `ASPImageName` in Info.plist | Yes | Yes |
+| `image` in the class | No, provider code never loads there | Yes, and it's used first |
+
+```swift
+var image: UIImage? { UIImage(systemName: isOn ? "star.fill" : "star") }
+```
+
+- `image` can be any `UIImage`, including an SF Symbol. An action with only this shows a puzzle piece in the picker and editor.
+- It's read again after `perform`, so it can depend on `isOn`. It replaces both of the bundle's images.
+- Images are drawn in one colour, white or dark, so use a transparent background. To keep an image's own colours, return it from `image` with `.withRenderingMode(.alwaysOriginal)`.
+- Any size works, as images are fitted without stretching. A square of 28 points is about right.
+
 ### What providers should know
 
-- The code runs in SpringBoard, on the main thread, and also **while the device is locked**. Set `ASPRequiresUnlock` for anything that shows private information or changes something a stranger shouldn't. Only `perform` waits for it: `touchBegan`, `touchEnded`, `symbolName` and `isOn` are still used while locked.
+- The code runs in SpringBoard, on the main thread, and also **while the device is locked**. Set `ASPRequiresUnlock` for anything that shows private information or changes something a stranger shouldn't. Only `perform` waits for it: `touchBegan`, `touchEnded`, `image` and `isOn` are still used while locked.
 - Installing or removing a provider needs SpringBoard and PosterBoard to restart. The Makefile's `INSTALL_TARGET_PROCESSES` does both.
 
 ## Needs a real device
 
 In the order I'd check them:
 
-1. **Can PosterBoard read the providers?** It's sandboxed, and its file exceptions cover `/Applications` but not `/Library` or `/var/jb` (checked in the 18.5 and 26.5 simulators). Many jailbreaks allow `/var/jb` for processes they load tweaks into, so it may just work. If not, SpringBoard can read the plists and pass them on, or libSandy can grant access. Only `ProviderResolver` would change.
+1. **Can PosterBoard read the providers?** It's sandboxed, and its file exceptions cover `/Applications` but not `/Library` or `/var/jb` (checked in the 18.5 and 26.5 simulators). Many jailbreaks allow `/var/jb` for processes they load tweaks into, so it may just work. If not, SpringBoard can read the plists and images and pass them on, or libSandy can grant access. Only `ProviderResolver` would change.
 2. **Do tweaks load into PosterBoard?**
 3. **One of our buttons next to a real flashlight or camera.**
 4. **`chronod`.** The editor stores an identity it has never heard of. Nothing went wrong in the simulator.
@@ -212,8 +237,7 @@ Also not tried: iOS 18.0 (all 5 methods are in its class list), iPad, searching 
 ## Still to decide
 
 1. **Names.** `ActionSupport`, the `ASP` prefix, the folder and the plist keys are hard to change once others use them.
-2. **Icons.** Only SF Symbols for now. Custom images could be added, but would need the button's own drawing to be hooked.
-3. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
+2. **Control Centre and the Action Button.** Control Centre uses the same gallery, so its picker could list the same actions. Running them from there is a separate piece of work.
 
 ## What's in this folder
 
