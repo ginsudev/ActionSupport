@@ -20,4 +20,3 @@ DerivedData/
 .sourcekit-lsp/
 .vscode/
 compile_commands.json
-Simulator/.build/

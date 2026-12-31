@@ -63,7 +63,7 @@ Once on each version, a press of Apple's Dark Mode changed the setting but not t
 
 Most of this was with the Swift example. The Objective-C one was tried on 18.5 only: all three of its actions ran, listed next to the Swift ones and with one on each side of the lock screen.
 
-Two things were forced, because the simulator has no torch or camera: iOS was told the device supports quick actions, and an empty slot stood in for the missing flashlight. Both are in the test driver (`Simulator/driver.m`), not in ActionSupport.
+Two things were forced, because the simulator has no torch or camera: iOS was told the device supports quick actions, and an empty slot stood in for the missing flashlight. Both are in a separate test driver, not in ActionSupport or this repo.
 
 Simulators have no passcode either, so the driver pretends one is set. The passcode screen and the unlocking are iOS's own, but the check of the passcode isn't. On 26.5 and 27.3, the key was turned on for an existing example action.
 
@@ -250,6 +250,5 @@ Also not tried: iOS 18.0 (all 6 methods are in its class list), iPad, searching 
 | `Headers` | The protocol developers use |
 | `ExampleSwift`, `ExampleObjC` | The same example provider in each language, each with its own package |
 | `templates` | Theos templates for a new provider in each language, installed by `install-to-theos.sh` |
-| `Simulator` | Builds and runs it all in a simulator, without a jailbreak |
 
 `ActionSupport` isn't linked to Apple's private frameworks. Its private classes are weak and found at run time in frameworks the process already has. That keeps CoverSheet out of PosterBoard, and avoids `ChronoServices.tbd` in the 26.5 SDK, which the linker rejects.

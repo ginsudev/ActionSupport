@@ -117,13 +117,6 @@ Run the same commands in `ExampleSwift` or `ExampleObjC` for an example.
 
 To work on it in Xcode, run `make spm` and open `ActionSupport/Package.swift`. For an example, run it in that folder and open the `Package.swift` there.
 
-To try it in a booted simulator:
-
-```bash
-Simulator/build.sh
-Simulator/start.sh <simulator name>
-```
-
 ## License
 
 MIT. See [LICENSE](LICENSE).

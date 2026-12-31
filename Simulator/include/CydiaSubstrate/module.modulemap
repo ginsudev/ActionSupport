@@ -1,1 +1,0 @@
-module CydiaSubstrate { header "substrate.h" export * }
