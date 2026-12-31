@@ -57,7 +57,6 @@ Build it:
 ```bash
 make package              # Rootful
 make package ROOTLESS=1   # Rootless
-make package ROOTHIDE=1   # RootHide
 ```
 
 Install ActionSupport and your package, and your action is in all three pickers. Replace the icon in `Resources` with [your own](docs/Icons.md).
@@ -106,7 +105,6 @@ You'll also need `ldid` and [Shook](https://github.com/ginsudev/Shook).
 ```bash
 make package              # Rootful
 make package ROOTLESS=1   # Rootless
-make package ROOTHIDE=1   # RootHide
 ```
 
 Run the same commands in `ExampleSwift` or `ExampleObjC` for an example.
