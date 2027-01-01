@@ -14,7 +14,7 @@ include $(THEOS)/makefiles/common.mk
 BUNDLE_NAME = ActionSupportExampleObjC
 
 ActionSupportExampleObjC_FILES = $(wildcard Sources/*.m)
-ActionSupportExampleObjC_CFLAGS = -fobjc-arc -I../Headers
+ActionSupportExampleObjC_CFLAGS = -fobjc-arc
 ActionSupportExampleObjC_FRAMEWORKS = UIKit
 ActionSupportExampleObjC_INSTALL_PATH = /Library/ActionSupport/Actions
 
