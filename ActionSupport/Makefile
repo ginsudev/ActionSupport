@@ -9,7 +9,7 @@ TWEAK_NAME = ActionSupport
 ActionSupport_LDFLAGS = -undefined dynamic_lookup
 ActionSupport_FILES = $(shell find Sources/ActionSupport -name '*.swift')
 ActionSupport_FILES += $(shell find Sources/ActionSupportC Sources/ActionSupportLoader -name '*.m')
-ActionSupport_SWIFTFLAGS = -ISources/ActionSupportC/include -I../Headers/ActionSupport
+ActionSupport_SWIFTFLAGS = -ISources/ActionSupportC/include -I$(THEOS)/include/ActionSupport
 ActionSupport_CFLAGS = -fobjc-arc -ISources/ActionSupportC/include -ISources/ActionSupportLoader/include
 
 include $(THEOS_MAKE_PATH)/tweak.mk

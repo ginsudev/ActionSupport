@@ -52,7 +52,7 @@ let libFlags: [String] = [
     "-I\(theosPath)/vendor/include", "-I\(theosPath)/include"
 ]
 
-let headersPath = projectDir.appendingPathComponent("../Headers/ActionSupport").standardized.path
+let headersPath = "\(theosPath)/include/ActionSupport"
 
 let swiftFlags: [String] = libFlags + [
     "-target", triple, "-sdk", sdk, "-resource-dir", resourceDir,

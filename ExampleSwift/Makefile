@@ -14,7 +14,7 @@ include $(THEOS)/makefiles/common.mk
 BUNDLE_NAME = ActionSupportExampleSwift
 
 ActionSupportExampleSwift_FILES = $(wildcard Sources/*.swift)
-ActionSupportExampleSwift_SWIFTFLAGS = -I../Headers/ActionSupport
+ActionSupportExampleSwift_SWIFTFLAGS = -I$(THEOS)/include/ActionSupport
 ActionSupportExampleSwift_INSTALL_PATH = /Library/ActionSupport/Actions
 
 include $(THEOS_MAKE_PATH)/bundle.mk

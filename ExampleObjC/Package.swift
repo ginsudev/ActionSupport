@@ -51,12 +51,9 @@ let libFlags: [String] = [
     "-I\(theosPath)/vendor/include", "-I\(theosPath)/include"
 ]
 
-let headersPath = projectDir.appendingPathComponent("../Headers").standardized.path
-
 let cFlags: [String] = libFlags + [
     "-target", triple, "-isysroot", sdk,
-    "-Wno-unused-command-line-argument", "-Qunused-arguments",
-    "-I\(headersPath)"
+    "-Wno-unused-command-line-argument", "-Qunused-arguments"
 ]
 
 let package = Package(

@@ -102,6 +102,8 @@ There's nothing to link to. The header has no code, and ActionSupport finds your
 
 You'll also need `ldid` and [Shook](https://github.com/ginsudev/Shook).
 
+The build uses the header installed in Theos, so run `./install-to-theos.sh` first, and again whenever you change the header.
+
 ```bash
 make package              # Rootful
 make package ROOTLESS=1   # Rootless

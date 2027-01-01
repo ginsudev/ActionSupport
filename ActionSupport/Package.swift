@@ -57,7 +57,7 @@ let cFlags: [String] = libFlags + [
     "-Wno-unused-command-line-argument", "-Qunused-arguments",
 ]
 
-let headersPath = projectDir.appendingPathComponent("../Headers/ActionSupport").standardized.path
+let headersPath = "\(theosPath)/include/ActionSupport"
 
 let cxxFlags: [String] = [
 ]
